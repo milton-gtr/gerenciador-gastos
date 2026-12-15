@@ -1,0 +1,156 @@
+
+📘 Manual de Uso — Gerenciador de Gastos Mensal
+
+Guia rápido para dominar o programa do zero e manter suas finanças organizadas.
+
+1. Primeiro acesso e funcionamento
+
+1. Dê um duplo clique no arquivo GerenciadorFinanceiros.html para abri-lo no seu navegador (Chrome, Edge, Firefox, etc.).
+2. No primeiro acesso, o sistema abre diretamente, sem pedir senha.
+3. Atenção aos seus dados: Tudo o que você registra fica salvo na memória do próprio navegador (localStorage). Se você limpar o histórico/cache do navegador ou formatar o computador, os dados somem. Crie o hábito de exportar backups regularmente (veja o passo 10).
+
+2. Visão geral da tela
+
+No menu superior, você encontra os controles principais:
+• Seletor de Mês (< Ant. / Próx. >): Navega entre os meses e anos.
+• Abas principais:
+	• 📋 Gerenciador: Onde você lança e acompanha os gastos do mês.
+	• ✅ Controle de Pagamentos: Checklist para marcar o que já foi pago.
+	• 📅 Previsão 12 Meses: Projeção automática dos seus gastos futuros.
+• Botão Config (no Resumo do mês): Configurações de visual, regras automáticas, senhas e limpeza de dados.
+
+3. Cadastrando sua renda
+
+1. Na aba Gerenciador, localize o bloco Resumo do mês e clique no campo Renda R$.
+2. Digite o valor total recebido (ex.: 3500) e aperte Enter.
+3. O Saldo Restante é calculado na hora (Renda − Total de Despesas).
+💡 Nota: A renda é individual para cada mês. Ao avançar para o mês seguinte, lembre-se de informar a renda daquele período.
+
+4. Lançando despesas
+
+No formulário central, preencha os campos conforme o tipo de gasto:
+1. Tipo:
+	• Fixa: Contas recorrentes (aluguel, internet, luz). O sistema define a forma de pagamento como PIX automaticamente.
+	• Flutuante: Gastos variáveis do dia a dia (mercado, farmácia, lazer).
+2. Grupo (apenas flutuantes): Escolha a categoria (Mercado, Farmácia, Lanches, etc.).
+3. Forma (apenas flutuantes): Selecione Dinheiro, PIX ou Cartão.
+4. Descrição (opcional): Nome do gasto. Se deixar vazio, o sistema preenche sozinho com o grupo e a numeração (ex.: MERCADO #3).
+5. Valor R$: Digite o valor da despesa ou da parcela.
+6. Info/Parc:
+	• Conta fixa: deixe como Fixa.
+	• Compra à vista: deixe como 1/1.
+	• Compra parcelada: informe a parcela inicial (ex.: 1/3 para a primeira de três).
+7. Data Compra: Já vem preenchida com a data de hoje, mas você pode alterar.
+8. Gerar Parc: Quantas parcelas o sistema deve lançar. Ao digitar 3, ele cria automaticamente o gasto no mês atual e nos dois meses seguintes.
+9. Clique em + Add para salvar.
+
+Exemplo prático
+
+Você fez uma compra de R$ 900 no cartão em 3x de R$ 300 no supermercado:
+• Tipo: Flutuante | Grupo: MERCADO | Forma: CARTÃO
+• Descrição: Compras do mês | Valor: 300
+• Info/Parc: 1/3 | Gerar Parc: 3
+• Resultado: O programa cria três lançamentos de R$ 300 (um neste mês e os outros dois nos meses seguintes).
+
+5. Editando, excluindo e camuflando itens
+
+• Editar: Clique no ícone 💳 (nas fixas) ou abra o menu ... → Editar (nas flutuantes). Os dados sobem para o formulário.
+	• Dica: Ao editar, surge o campo Lançar em:, permitindo mover aquela parcela e as seguintes para outro mês/ano. Clique em Salvar para aplicar.
+• Excluir: Clique no ícone 🗑️. Se o item for parcelado, o sistema perguntará se você deseja apagar também as parcelas futuras.
+• Camuflar item: Clique no ícone * (fixas) ou em ... → Camuflar/Exibir. Isso oculta o nome e o valor do gasto, exigindo sua senha de camuflagem para revelar.
+
+6. Grupos e regras automáticas
+
+
+Gerenciando grupos
+
+1. No painel Grupos de despesa (clique em ... para abrir), digite o nome da nova categoria e clique em + Criar.
+2. Use ✏️ para renomear ou 🗑️ para apagar (os gastos de um grupo excluído vão para OUTROS).
+3. O grupo DESPESAS FIXAS é padrão do sistema e não pode ser alterado.
+
+Automação de grupos
+
+Em Config → Regras: item → grupo, você ensina o programa a categorizar gastos sozinho:
+• Exemplo: Se a descrição tiver a palavra FARMACIA, o grupo muda para FARMACIA na hora.
+• Clique em Salvar e aplicar. Para corrigir gastos já lançados no mês, use Config → 🔄 Reprocessar regras no mês atual.
+
+7. Cores e modo privacidade
+
+• Cor manual: Clique diretamente sobre o nome da despesa (na coluna "Item") para abrir a paleta de cores e destacar a linha.
+• Cores automáticas: Em Config → Cores e regras automáticas, defina padrões visuais (ex.: deixar com texto vermelho tudo o que tiver PIX). Cores manuais sempre têm prioridade.
+• Modo privacidade (ocultar valores): Clique no botão −/+ ao lado da renda para esconder ou mostrar todos os valores da tela. Em Config → Valores ao abrir, você escolhe se o programa já inicia oculto por segurança.
+
+8. Controle de Pagamentos (aba ✅)
+
+Ideal para conferir o que já saiu da conta no fim do mês:
+• Marque a caixa Pago ao lado de cada conta (linhas pagas ficam verdes e riscadas).
+• Use os filtros (Todos, Pendentes, Pagos) ou os botões em massa (✓ Marcar todos como pagos / ↺ Desmarcar todos).
+• Os cartões no topo atualizam em tempo real o total já pago e o que falta pagar.
+
+9. Parcelamentos, Previsão (aba 📅) e Resumo
+
+
+Parcelamentos em andamento
+
+• Acompanhe todas as suas compras parceladas, quantas parcelas faltam e se o ciclo está completo.
+• 🔎 Auditar: Clique neste botão se notar que alguma parcela futura sumiu; o sistema verifica e recria as parcelas faltantes com um clique.
+
+Previsão 12 meses
+
+• Visualize cards com o resumo de receitas, despesas e saldo previsto para o próximo ano (borda verde = saldo positivo; borda vermelha = saldo negativo).
+• Clique em Imprimir previsão para gerar um relatório limpo ou salvar em PDF.
+
+Painel Grupo × Forma
+
+• Cruzamento automático mostrando quanto você gastou em cada categoria por meio de pagamento (Dinheiro, PIX ou Cartão).
+• Clique em qualquer valor da tabela para abrir a lista detalhada daqueles gastos.
+
+10. Backup, Segurança e Manutenção
+
+
+Backup (Essencial)
+
+• Exportar: Baixa um arquivo .json com todos os seus lançamentos e senhas. Faça isso toda semana e guarde em um local seguro (pendrive, Google Drive ou e-mail).
+• Importar: Restaura todos os seus dados a partir de um arquivo .json salvo anteriormente.
+
+Senhas (Config → Segurança)
+
+• 🔒 Ativar proteção por senha: Exige senha sempre que o arquivo for aberto.
+• Você pode alterar tanto a Senha de Login quanto a Senha de Camuflagem nesse menu.
+• Atenção: Como não há internet envolvida, não existe "esqueci minha senha". Se perder a senha, só será possível recuperar restaurando um backup anterior.
+
+Manutenção (Config → Manutenção)
+
+Ferramentas para limpeza e ajustes gerais (todas pedem confirmação antes de executar):
+• Converter formas antigas p/ CARTÃO: Padroniza registros antigos (crédito/débito) para CARTÃO.
+• Limpar mês atual / Limpar despesas / Resetar programa: Apagam dados parciais ou zeram o sistema por completo. Sempre exporte um backup antes.
+
+11. Impressão e Dicas Extras
+
+• Relatório limpo: Clique em Imprimir no topo, escolha o filtro (Tudo, Fixas ou Flutuantes) e imprima. O sistema oculta menus e botões automaticamente.
+• Reordenar lista: Arraste qualquer linha pelo ícone ☰ para mudar a ordem de exibição.
+• Busca rápida: Use a barra de pesquisa na área de Flutuantes para achar qualquer lançamento pelo nome.
+• Organizar painéis: Use o botão ... nos painéis para recolher o que você usa menos (o programa memoriza sua preferência).
+
+12. Rotina recomendada
+
+1. Início do mês: Informe a renda e confira as despesas fixas.
+2. No dia a dia: Lance os gastos flutuantes conforme for comprando.
+3. Fim do mês: Acesse Controle de Pagamentos e dê baixa no que foi pago.
+4. Uma vez por mês: Revise a aba Previsão 12 Meses e use o botão Auditar nos parcelamentos.
+5. Toda semana: Clique em Exportar para salvar seu backup.
+
+13. Solução rápida de problemas
+
+
+Problema	Como resolver
+Meus dados sumiram	Clique em Importar e selecione seu último arquivo de backup (.json).
+Faltou uma parcela no mês seguinte	Vá na aba Previsão 12 Meses, clique em 🔎 Auditar e gere as parcelas faltantes.
+Gasto caiu no grupo errado	Acesse Config → Reprocessar regras no mês atual.
+Os valores estão ocultos (***)	Clique no botão + ao lado do campo de Renda.
+Esqueci a senha de entrada	Restaure um backup que tenha a senha antiga ou abra o arquivo em outro navegador.
+O programa não abre ou não clica	Verifique se o JavaScript está ativado no navegador e abra o arquivo em um navegador moderno (Chrome, Edge, Firefox).
+
+Quer que eu adapte esse manual para algum formato específico? Posso:
+• Gerar uma versão em HTML para você embutir direto no código do programa ou como página de ajuda
+• Criar um resumo curto para colocar na postagem do blog antes do botão de download

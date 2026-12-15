@@ -1,0 +1,2200 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gerenciador de Gastos Mensal</title>
+<style>
+:root{--primary:#2c3e50;--success:#27ae60;--danger:#c0392b;--light:#f8f9fa;--dark:#34495e;--info:#2980b9;}
+body{font-family:'Segoe UI',Arial,sans-serif;background-color:#eef2f3;margin:0;padding:5px;color:var(--dark);font-size:12px;}
+.container{max-width:1200px;margin:0 auto;background:white;padding:10px;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,0.08);}
+.mes-seletor{display:flex;justify-content:center;align-items:center;gap:15px;background:var(--primary);color:white;padding:8px;border-radius:4px;margin-bottom:8px;}
+.mes-seletor button{background:rgba(255,255,255,0.2);color:white;border:none;height:24px;padding:0 15px;cursor:pointer;}
+.mes-seletor button:hover{background:rgba(255,255,255,0.3);}
+.mes-seletor h2{margin:0;font-size:14px;text-transform:uppercase;letter-spacing:1px;}
+.tabs-nav{display:flex;gap:4px;margin-bottom:8px;border-bottom:2px solid var(--primary);}
+.tabs-nav button{background:#eef3f6;border:1px solid #cfd6dc;border-bottom:none;border-radius:6px 6px 0 0;padding:6px 14px;height:auto;font-weight:bold;font-size:12px;color:#34495e;cursor:pointer;}
+.tabs-nav button.ativa{background:var(--primary);color:#fff;border-color:var(--primary);}
+.tabs-nav button:hover:not(.ativa){background:#dde5ea;}
+.tab-conteudo{display:none;}
+.tab-conteudo.ativa{display:block;}
+.dashboard{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;background:var(--light);padding:8px 12px;border-radius:4px;margin-bottom:8px;border:1px solid #ddd;align-items:center;}
+.dashboard-item{display:flex;flex-direction:column;gap:2px;}
+.dashboard-item.row-layout{flex-direction:row;align-items:center;grid-column:span 3;gap:5px;flex-wrap:wrap;}
+@media (max-width:768px){.dashboard-item.row-layout{grid-column:span 1;flex-direction:column;align-items:flex-start;}}
+.dashboard-item label{font-weight:bold;font-size:10px;text-transform:uppercase;color:#7f8c8d;}
+.dashboard-item input{font-size:12px;width:90px;padding:2px 5px;border:1px solid #ccc;border-radius:3px;font-weight:bold;text-align:right;}
+.dashboard-item p{font-size:13px;font-weight:bold;margin:0;color:var(--dark);}
+.status-positivo{color:#27ae60!important;}
+.status-negativo{color:var(--danger)!important;}
+.dashboard-wrapper{background:#fcfcfc;border:1px solid #e0e0e0;border-radius:4px;padding:8px;margin-bottom:8px;}
+.dashboard-title{font-size:11px;font-weight:bold;text-transform:uppercase;color:var(--primary);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.dashboard-wrapper .dashboard{margin-bottom:0;}
+.painel-recolhido .dashboard-title{margin-bottom:0!important;}
+.btn-visibilidade-custom{background:transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:2px;height:24px;width:28px;font-size:22px!important;font-weight:800!important;line-height:22px!important;border:1px solid currentColor!important;border-radius:4px!important;background:#fff!important;}
+.btn-visibilidade-custom:hover{transform:scale(1.1);}
+.btn-visibilidade-mais{color:#1e8449!important;}
+.btn-visibilidade-menos{color:#c0392b!important;}
+.painel-toggle-btn{background:#2c3e50!important;color:white!important;border:none!important;border-radius:3px!important;height:20px!important;min-width:28px!important;padding:0 7px!important;font-weight:bold!important;cursor:pointer!important;line-height:18px!important;}
+.painel-toggle-btn:hover{background:#1a252f!important;}
+.painel-conteudo.oculto{display:none!important;}
+.painel-recolhido{padding-top:5px!important;padding-bottom:5px!important;}
+.painel-recolhido .parcelamentos-title,.painel-recolhido .previsao-title,.painel-recolhido .cruzado-title{margin-bottom:0!important;}
+.cruzado-container{background:#fcfcfc;border:1px solid #e0e0e0;border-radius:4px;padding:8px;margin-bottom:8px;}
+.cruzado-title{font-size:11px;font-weight:bold;text-transform:uppercase;color:var(--primary);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;}
+.cruzado-table-wrap{overflow-x:auto;border:1px solid #e0e0e0;border-radius:4px;background:#fff;}
+table.cruzado-table{width:100%;border-collapse:collapse;table-layout:auto;}
+table.cruzado-table th,table.cruzado-table td{padding:7px 8px;font-size:11px;text-align:right;border-bottom:1px solid #ecf0f1;white-space:nowrap;}
+table.cruzado-table th{background:#f4f6f7;font-size:10px;text-transform:uppercase;color:#7f8c8d;text-align:right;font-weight:bold;}
+table.cruzado-table th:first-child,table.cruzado-table td:first-child{text-align:left;font-weight:bold;color:var(--primary);}
+table.cruzado-table td.zero{color:#bdc3c7;}
+table.cruzado-table td.valor-celula{cursor:pointer;transition:background 0.1s;}
+table.cruzado-table td.valor-celula:hover{background:#eaf4fb;}
+table.cruzado-table tr.total-row td{background:#ecf0f1 !important;font-weight:bold;font-size:12px;border-top:2px solid #2c3e50;color:var(--primary);}
+table.cruzado-table th.total-col,table.cruzado-table td.total-col{background:#f9fbfc !important;font-weight:bold;color:var(--primary);border-left:1px solid #dfe6e9;}
+table.cruzado-table tr.total-row td.total-col{background:#d5dbdb !important;}
+.fixas-total-card{background:linear-gradient(135deg,#2c3e50,#34495e);color:white;border-radius:6px;padding:10px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;box-shadow:0 2px 6px rgba(0,0,0,.12);}
+.fixas-total-card .label{font-size:11px;text-transform:uppercase;letter-spacing:.5px;opacity:.85;}
+.fixas-total-card .valor{font-size:18px;font-weight:bold;}
+.fixas-total-card .detalhe{font-size:10px;opacity:.7;}
+.modal-detalhe-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100000;align-items:center;justify-content:center;padding:12px;}
+.modal-detalhe-box{background:#fff;width:min(560px,96vw);max-height:85vh;overflow:auto;border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.35);padding:16px;}
+.modal-detalhe-box h3{margin:0 0 4px;color:#2c3e50;font-size:15px;}
+.modal-detalhe-box .subtitulo{color:#7f8c8d;font-size:11px;margin-bottom:12px;}
+.modal-detalhe-box table{width:100%;border-collapse:collapse;margin-bottom:12px;}
+.modal-detalhe-box th,.modal-detalhe-box td{padding:6px 8px;font-size:11px;border-bottom:1px solid #eee;text-align:left;}
+.modal-detalhe-box th{background:#f4f6f7;text-transform:uppercase;font-size:10px;color:#7f8c8d;}
+.modal-detalhe-box td.right{text-align:right;font-weight:bold;}
+.modal-detalhe-box .total-detalhe{background:#ecf0f1;font-weight:bold;}
+.modal-detalhe-box .fechar{background:#2c3e50;color:#fff;border:none;padding:0 14px;height:30px;border-radius:3px;cursor:pointer;font-weight:bold;}
+.form-section{background:#fdfdfd;padding:6px;border-radius:4px;margin-bottom:8px;border:1px solid #eee;}
+.form-section .form-group{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+.form-section .form-group>div{display:flex;align-items:center;gap:4px;}
+.form-section .form-group label{font-weight:bold;font-size:11px;white-space:nowrap;}
+input,select,button{padding:3px 6px;border:1px solid #ccc;border-radius:3px;box-sizing:border-box;font-size:12px;height:24px;}
+#nomeDespesa{width:150px;}#valorDespesa{width:90px;}#qtdParcelas{width:50px;}#dataCompraFlutuante{width:120px;}#formaPagamento{width:120px;}#subgrupoSelecionado{width:140px;}
+#containerMesLancamento{display:none;align-items:center;gap:4px;padding:2px 5px;background:#fff8e1;border:1px solid #f0c36d;border-radius:3px;}
+#mesLancamentoEdicao{width:105px;}#anoLancamentoEdicao{width:68px;}
+#avisoMoverParcelas{display:none;font-size:10px;color:#8a5a00;font-weight:bold;max-width:205px;white-space:normal;line-height:1.2;}
+button#btnAdd{background:var(--success);color:white;border:none;cursor:pointer;font-weight:bold;padding:0 12px;}
+button#btnAdd:hover{background:#1e8449;}
+button#btnCancelar{background:#7f8c8d;color:white;border:none;cursor:pointer;font-weight:bold;padding:0 10px;display:none;}
+button#btnCancelar:hover{background:#95a5a6;}
+.grupos-container{background:#fcfcfc;border:1px solid #e0e0e0;border-radius:4px;padding:8px;margin-bottom:8px;}
+.grupos-title{font-size:11px;font-weight:bold;text-transform:uppercase;color:var(--primary);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;}
+.grupos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;}
+.grupo-card{background:#fff;border:1px solid #ddd;border-radius:3px;padding:5px 7px;display:flex;justify-content:space-between;align-items:center;gap:6px;}
+.grupo-card .nome{font-size:11px;font-weight:bold;color:var(--primary);text-transform:uppercase;}
+.grupo-card .acoes{display:flex;gap:2px;}
+.grupo-card .acoes button{border:none;background:transparent;cursor:pointer;padding:0 2px;font-size:12px;}
+.lists-container{display:grid;grid-template-columns:1fr;gap:10px;}
+.list-section{background:#fff;border:1px solid #e0e0e0;border-radius:4px;padding:6px;}
+.list-section h3{margin:0 0 4px 0;font-size:11px;text-transform:uppercase;color:var(--primary);border-bottom:1px solid var(--primary);padding-bottom:2px;}
+table{width:100%;table-layout:fixed;border-collapse:collapse;}
+th,td{padding:6px 4px;text-align:left;border-bottom:1px solid #dfe6e9;height:24px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+th{background:#f4f6f7;font-size:10px;text-transform:uppercase;color:#7f8c8d;}
+tr.bg-pago{background-color:#e8f8f5!important;color:#117a65;}
+tr.bg-pendente{background-color:#fef9e7!important;color:#b7950b;}
+tr.bg-atrasado{background-color:#fce4d6!important;color:#c0392b;font-weight:500;}
+tr.bg-azul{background-color:#ebf5fb!important;color:#2471a3;}
+tr.bg-cinza{background-color:#f2f4f4!important;color:#7f8c8d;}
+tr.bg-roxo{background-color:#f4ecf7!important;color:#6c3483;}
+tr.gasto-oculto td:not(:last-child){filter:blur(4.5px)!important;color:#7f8c8d!important;user-select:none;pointer-events:none;}
+tr.gasto-oculto .handle{opacity:0.3;}
+tr.draggable{cursor:move;}
+tr.draggable.dragging{opacity:0.4;background:#e1f5fe;}
+.handle{color:#ccc;cursor:grab;user-select:none;font-size:11px;display:inline-block;padding:0 2px;}
+.dropdown-config{position:relative;display:inline-block;}
+.dropdown-content{display:none;position:absolute;background-color:#ffffff;min-width:190px;box-shadow:0px 4px 12px 0px rgba(0,0,0,0.15);z-index:100;border-radius:4px;border:1px solid #ccc;right:0;}
+.dropdown-content button{color:#333;padding:6px 12px;text-decoration:none;display:block;width:100%;border:none;background:none;text-align:left;height:auto;font-size:11px;cursor:pointer;border-radius:0;}
+.dropdown-content button:hover{background-color:#f1f1f1;}
+.dropdown-config:hover .dropdown-content{display:block;}
+.dropdown-content .danger-action{color:#c0392b;font-weight:bold;}
+.dropdown-content .warning-action{color:#8e44ad;font-weight:bold;}
+.dropdown-content .sep{height:1px;background:#eee;margin:4px 0;}
+.acoes-item-dropdown{position:relative;display:inline-block;}
+.acoes-item-menu-btn{min-width:30px;width:30px;height:21px;padding:0 5px;border:1px solid #b8c1c8;background:#fff;color:#34495e;font-weight:bold;font-size:15px;line-height:16px;cursor:pointer;}
+.acoes-item-menu{display:none;position:absolute;right:0;top:100%;min-width:135px;background:#fff;border:1px solid #cfd6dc;border-radius:4px;box-shadow:0 5px 14px rgba(0,0,0,.18);z-index:5000;overflow:hidden;text-align:left;}
+.acoes-item-dropdown:hover .acoes-item-menu,.acoes-item-dropdown:focus-within .acoes-item-menu{display:block;}
+.acoes-item-menu button{display:block;width:100%;height:auto;padding:7px 10px;border:0;border-radius:0;background:#fff;color:#34495e;text-align:left;font-size:11px;cursor:pointer;white-space:nowrap;}
+.acoes-item-menu button:hover{background:#f1f4f6;}
+.acoes-item-menu button.acao-excluir{color:#c0392b;}
+.btn-action{background:transparent!important;border:none!important;box-shadow:none!important;cursor:pointer;font-size:12px;padding:0 2px;margin:0;display:inline-block;height:auto;width:auto;}
+.btn-action:hover{transform:scale(1.15);}
+.btn-hide-item{color:#7f8c8d;font-weight:bold;font-size:14px;padding:0 4px;}
+.btn-hide-item:hover{color:#2980b9;}
+.btn-delete{color:#a6acaf!important;}
+.btn-delete:hover{color:#c0392b!important;}
+.col-acoes{white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;}
+td.col-acoes{display:table-cell;min-width:96px;}
+.parcelamentos-container,.previsao-container{background:#fcfcfc;border:1px solid #e0e0e0;border-radius:4px;padding:8px;margin-bottom:8px;}
+.parcelamentos-title,.previsao-title{font-size:11px;font-weight:bold;text-transform:uppercase;color:var(--primary);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;}
+.parcelamentos-resumo{font-size:11px;color:#34495e;margin-bottom:6px;display:flex;gap:10px;flex-wrap:wrap;font-weight:bold;}
+.parcelamentos-table-wrap{max-height:200px;overflow:auto;border:1px solid #eee;}
+.parcelamentos-table th,.parcelamentos-table td{padding:4px 6px;font-size:10px;height:20px;}
+.badge-parcela{display:inline-block;border-radius:10px;padding:1px 6px;font-size:10px;font-weight:bold;background:#f2f4f4;color:#34495e;}
+.badge-parcela.ok{background:#e8f8f5;color:#117a65;}
+.badge-parcela.pendente{background:#fce4d6;color:#c0392b;}
+.btn-filtro-parcelas.ativo{background:#27ae60!important;}
+.previsao-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:6px;}
+.previsao-card{background:#fff;border:1px solid #ddd;border-radius:3px;padding:6px 7px;}
+.previsao-card .mes{font-size:10px;color:#7f8c8d;font-weight:bold;text-transform:uppercase;margin-bottom:4px;}
+.previsao-card .total{font-size:13px;color:#2c3e50;font-weight:bold;margin-bottom:2px;}
+.previsao-card .detalhe{font-size:10px;color:#7f8c8d;line-height:1.35;}
+.previsao-card.saldo-negativo{border-left:4px solid #c0392b;}
+.previsao-card.saldo-positivo{border-left:4px solid #27ae60;}
+#lockScreen{position:fixed;top:0;left:0;width:100%;height:100%;background:#2c3e50;display:none;justify-content:center;align-items:center;z-index:9999;}
+.lock-box{background:white;padding:20px;border-radius:8px;box-shadow:0 4px 15px rgba(0,0,0,0.2);text-align:center;max-width:300px;width:100%;}
+.lock-box h2{margin-top:0;font-size:1.1rem;color:var(--primary);}
+.lock-box input{width:100%;margin-bottom:10px;text-align:center;font-size:14px;height:30px;}
+.lock-box button{width:100%;height:30px;background:var(--primary);color:white;cursor:pointer;}
+.lock-box button:hover{background:#1a252f;}
+.btn-util{background:#7f8c8d;color:white;height:24px;padding:0 8px;font-size:11px;margin-left:2px;font-weight:bold;}
+.btn-util:hover{background:#616a6b;}
+.btn-export{background:#2c3e50;}
+.modal-regras-overlay,.modal-regras-auto-overlay{display:none;position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.48);align-items:center;justify-content:center;padding:12px;}
+.modal-regras-box,.modal-regras-auto-box{background:#fff;width:min(820px,96vw);max-height:92vh;overflow:auto;border-radius:8px;box-shadow:0 10px 35px rgba(0,0,0,.32);padding:16px;}
+.modal-regras-box h3,.modal-regras-auto-box h3{margin:0 0 6px;color:#2c3e50;font-size:15px;}
+.modal-regras-ajuda,.modal-regras-auto-ajuda{margin:0 0 12px;color:#667;font-size:11px;line-height:1.45;}
+.tabela-regras,.tabela-regras-auto{width:100%;border-collapse:collapse;}
+.tabela-regras th,.tabela-regras td,.tabela-regras-auto th,.tabela-regras-auto td{padding:5px;height:auto;white-space:normal;overflow:visible;}
+.tabela-regras select,.tabela-regras input[type=text],.tabela-regras-auto select,.tabela-regras-auto input[type=text]{width:100%;min-width:100px;}
+.tabela-regras input[type=color]{width:42px;height:28px;padding:1px;cursor:pointer;}
+.tabela-regras .cor-vazia{font-size:10px;white-space:nowrap;display:flex;align-items:center;gap:3px;}
+.tabela-regras-auto button.excluir{color:#c0392b;font-weight:bold;background:transparent;border:none;cursor:pointer;}
+.modal-regras-acoes,.modal-regras-auto-acoes{display:flex;justify-content:space-between;gap:8px;margin-top:12px;flex-wrap:wrap;}
+.modal-regras-acoes .grupo,.modal-regras-auto-acoes .grupo{display:flex;gap:7px;flex-wrap:wrap;}
+.modal-regras-acoes button,.modal-regras-auto-acoes button{height:28px;cursor:pointer;font-weight:bold;padding:0 12px;border-radius:3px;}
+.btn-success-regra,.btn-auto-success{background:#27ae60;color:#fff;border:none;}
+.cor-palette{position:fixed;z-index:99999;background:#fff;border:1px solid #cfd6dc;border-radius:9px;padding:11px;display:none;width:min(350px,calc(100vw - 20px));max-height:calc(100vh - 20px);overflow-y:auto;box-shadow:0 12px 32px rgba(0,0,0,.28);}
+.cor-palette-cabecalho{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid #e7ebee;}
+.cor-palette-fechar{border:0!important;background:transparent!important;width:24px!important;height:24px!important;font-size:17px;color:#7f8c8d;}
+.cor-palette-titulo{font-size:10px;font-weight:bold;text-transform:uppercase;color:#62717d;margin:9px 0 6px;}
+.cor-paleta-opcoes{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;}
+.cor-swatch{width:100%!important;height:34px!important;border:1px solid #b9c2c9!important;border-radius:6px!important;cursor:pointer;padding:0!important;}
+.cor-swatch.selecionada{outline:3px solid #2980b9;outline-offset:1px;}
+.cor-swatch.sem-cor{background:linear-gradient(135deg,#fff 46%,#c0392b 47%,#c0392b 53%,#fff 54%);}
+.fonte-opcoes{display:flex;flex-wrap:wrap;gap:6px;}
+.fonte-chip{width:auto!important;height:28px!important;padding:0 8px!important;border:1px solid #c7cdd2!important;border-radius:14px!important;background:#f8f9fa!important;font-weight:bold;cursor:pointer;}
+.fonte-chip.selecionada{outline:2px solid #2980b9;background:#eaf4fb!important;}
+.cor-preview{margin-top:10px;border:1px solid #d9dee2;border-radius:6px;padding:8px 10px;font-size:11px;display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.cor-paleta-acoes{display:flex;justify-content:space-between;gap:7px;margin-top:10px;}
+.cor-paleta-acoes .grupo{display:flex;gap:6px;}
+.cor-paleta-acoes button{height:27px;padding:0 9px;border-radius:4px;cursor:pointer;font-weight:bold;}
+.btn-paleta-aplicar{background:#27ae60;color:white;border:0;}
+.btn-paleta-config{background:#eef3f6;color:#34495e;}
+.cell-item-cor{cursor:pointer;}
+.cell-item-cor:hover{text-decoration:underline;}
+.controle-resumo{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:10px;}
+.controle-resumo .card{background:#fcfcfc;border:1px solid #e0e0e0;border-radius:6px;padding:8px 12px;}
+.controle-resumo .card .label{font-size:10px;text-transform:uppercase;color:#7f8c8d;font-weight:bold;}
+.controle-resumo .card .valor{font-size:16px;font-weight:bold;color:var(--primary);margin-top:2px;}
+.controle-resumo .card.pago{border-left:4px solid #27ae60;}
+.controle-resumo .card.pago .valor{color:#27ae60;}
+.controle-resumo .card.pendente{border-left:4px solid #c0392b;}
+.controle-resumo .card.pendente .valor{color:#c0392b;}
+.controle-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;background:#f4f6f7;padding:8px;border-radius:4px;border:1px solid #e0e0e0;}
+.controle-toolbar .filtro-btn{background:#fff;border:1px solid #cfd6dc;border-radius:4px;padding:0 10px;height:26px;font-size:11px;font-weight:bold;cursor:pointer;color:#34495e;}
+.controle-toolbar .filtro-btn.ativo{background:var(--primary);color:#fff;border-color:var(--primary);}
+.controle-toolbar .acao-massa{background:#27ae60;color:#fff;border:none;border-radius:4px;padding:0 10px;height:26px;font-size:11px;font-weight:bold;cursor:pointer;}
+.controle-toolbar .acao-massa:hover{background:#1e8449;}
+.tabela-controle{width:100%;border-collapse:collapse;table-layout:auto;}
+.tabela-controle th,.tabela-controle td{padding:6px 8px;font-size:12px;border-bottom:1px solid #ecf0f1;text-align:left;white-space:nowrap;}
+.tabela-controle th{background:#2c3e50;color:#fff;font-size:10px;text-transform:uppercase;font-weight:bold;}
+.tabela-controle td.right{text-align:right;}
+.tabela-controle tbody tr{cursor:pointer;transition:background .12s;}
+.tabela-controle tbody tr:hover{background:#eaf4fb;}
+.tabela-controle tbody tr.pago td{background:#e8f8f5;color:#117a65;}
+.tabela-controle tbody tr.pago td:first-child{font-weight:bold;}
+.tabela-controle tbody tr.pago td.pago-risco{text-decoration:line-through;opacity:.75;}
+.tabela-controle tr.total-row td{background:#ecf0f1!important;font-weight:bold;border-top:2px solid #2c3e50;color:var(--primary);}
+.tabela-controle .checkbox-cell{width:34px;text-align:center;}
+.tabela-controle input[type=checkbox]{width:20px;height:20px;cursor:pointer;accent-color:#27ae60;}
+.tabela-controle .col-tipo{width:70px;font-size:10px;text-transform:uppercase;color:#7f8c8d;font-weight:bold;}
+.tabela-controle .col-tipo.fixa{color:#8e44ad;}
+.tabela-controle .col-tipo.flutuante{color:#2980b9;}
+.controle-vazio{text-align:center;color:#7f8c8d;padding:20px;font-style:italic;}
+@media (max-width:768px){.tabela-controle th,.tabela-controle td{padding:5px 4px;font-size:11px;}}
+@media print{
+    body{background:white;padding:0;font-size:11px;}
+    #lockScreen,.mes-seletor button,.form-section,.grupos-container,.dropdown-config,.btn-action,.btn-util,.handle,#btnAdd,#btnCancelar,#fileImport,#modalPrint,.modal-detalhe-overlay,.dashboard-item.row-layout,.col-handle,.col-acoes,.painel-toggle-btn,.btn-filtro-parcelas,.tabs-nav,.controle-toolbar{display:none!important;}
+    table{table-layout:auto!important;}
+    .container{box-shadow:none;padding:4px;}
+    .mes-seletor{background:#2c3e50!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    th{background:#f4f6f7!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .fixas-total-card{background:#2c3e50!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+}
+</style>
+</head>
+<body>
+
+<div id="lockScreen">
+    <div class="lock-box">
+        <h2 id="lockTitle">Digite sua Senha</h2>
+        <input type="password" id="passwordInput" placeholder="Sua senha aqui" onkeydown="if(event.key === 'Enter') verificarSenha()">
+        <button onclick="verificarSenha()">Acessar Gerenciador</button>
+    </div>
+</div>
+
+<div class="container">
+    <div class="mes-seletor">
+        <button onclick="mudarMes(-1)">&lt; Ant.</button>
+        <h2 id="labelMesAno">MÊS / ANO</h2>
+        <button onclick="mudarMes(1)">Próx. &gt;</button>
+    </div>
+
+    <div class="tabs-nav">
+        <button id="tabBtnGerenciador" class="ativa" onclick="mudarAba('gerenciador')">📋 Gerenciador</button>
+        <button id="tabBtnPagamentos" onclick="mudarAba('pagamentos')">✅ Controle de Pagamentos</button>
+        <button id="tabBtnPrevisao" onclick="mudarAba('previsao')">📅 Previsão 12 Meses</button>
+    </div>
+
+    <!-- ABA GERENCIADOR -->
+    <div id="tabGerenciador" class="tab-conteudo ativa">
+        <div class="dashboard-wrapper" id="dashboardContainer">
+            <div class="dashboard-title">
+                <span><button class="painel-toggle-btn" id="btnToggleDashboard" onclick="togglePainelDashboard()">...</button> Resumo do mês</span>
+            </div>
+            <div class="dashboard painel-conteudo" id="dashboardConteudo">
+                <div class="dashboard-item row-layout">
+                    <div>
+                        <label for="rendaInput">Renda R$:</label><br>
+                        <input type="text" id="rendaInput" value="••••" onchange="atualizarRenda(this.value)">
+                    </div>
+                    <div style="margin-top: 12px; display: flex; align-items: center; gap: 4px;">
+                        <button class="btn-visibilidade-custom btn-visibilidade-mais" id="btnOcultarVisao" onclick="toggleVisibilidadeGeral()">+</button>
+                        <div class="dropdown-config">
+                            <button class="btn-util" style="background:#2980b9;">Config</button>
+                            <div class="dropdown-content">
+                                <div style="padding:5px 12px 2px;font-size:9px;font-weight:bold;color:#8a969e;text-transform:uppercase;">Aparência</div>
+                                <button onclick="abrirConfiguracaoRegras()">Cores e regras automáticas</button>
+                                <button onclick="abrirConfiguracaoRegrasAuto()">Regras: item → grupo</button>
+                                <button id="cfgValoresPadrao" onclick="alternarPadraoValores()">Valores ao abrir</button>
+                                <div class="sep"></div>
+                                <div style="padding:2px 12px;font-size:9px;font-weight:bold;color:#8a969e;text-transform:uppercase;">Segurança</div>
+                                <button id="btnToggleLoginSenha" onclick="toggleProtecaoLogin()">🔓 Ativar proteção por senha</button>
+                                <button onclick="alterarSenhaCtrl()">Mudar Senha Login</button>
+                                <button onclick="alterarSenhaCamuflagemCtrl()">Mudar Senha Camuflar</button>
+                                <div class="sep"></div>
+                                <div style="padding:2px 12px;font-size:9px;font-weight:bold;color:#8a969e;text-transform:uppercase;">Exibição padrão dos painéis</div>
+                                <button id="cfgPainelDashboard" onclick="alternarPadraoPainel('dashboard')">Resumo do mês</button>
+                                <button id="cfgPainelCruzado" onclick="alternarPadraoPainel('cruzado')">Painel grupo × forma</button>
+                                <button id="cfgPainelParcelamentos" onclick="alternarPadraoPainel('parcelamentos')">Parcelamentos em andamento</button>
+                                <button id="cfgPainelGrupos" onclick="alternarPadraoPainel('grupos')">Grupos de despesa</button>
+                                <div class="sep"></div>
+                                <div style="padding:2px 12px;font-size:9px;font-weight:bold;color:#8a969e;text-transform:uppercase;">Manutenção</div>
+                                <button onclick="reprocessarRegrasNoMes()">🔄 Reprocessar regras no mês atual</button>
+                                <button onclick="converterFormasAntigasManual()">Converter formas antigas p/ CARTÃO</button>
+                                <button class="warning-action" onclick="limparMesAtual()">Limpar mês atual</button>
+                                <button class="warning-action" onclick="limparTodasDespesas()">Limpar despesas</button>
+                                <button class="danger-action" onclick="resetarPrograma()">Resetar programa</button>
+                            </div>
+                        </div>
+                        <button class="btn-util" style="background:#c0392b;" onclick="abrirMenuLimpezaRapida()">Limpar</button>
+                        <button class="btn-util btn-export" onclick="exportarBackup()">Exportar</button>
+                        <button class="btn-util" onclick="document.getElementById('fileImport').click()">Importar</button>
+                        <button class="btn-util" style="background:#8e44ad;" onclick="abrirModalPrint()">Imprimir</button>
+                        <input type="file" id="fileImport" accept=".json" style="display:none;" onchange="importarBackup(this)">
+                    </div>
+                </div>
+                <div class="dashboard-item"><label>Despesas Fixas:</label><p id="totalFixas">R$ ••••</p></div>
+                <div class="dashboard-item"><label>Despesas Flutuantes:</label><p id="totalFlutuantes">R$ ••••</p></div>
+                <div class="dashboard-item"><label>Total Geral:</label><p id="totalDespesas">R$ ••••</p></div>
+                <div class="dashboard-item"><label>Saldo Restante:</label><p id="saldoRestante">R$ ••••</p></div>
+            </div>
+        </div>
+
+        <div class="fixas-total-card" id="fixasTotalCard">
+            <div>
+                <div class="label">Despesas Fixas do Mês</div>
+                <div class="detalhe" id="fixasQtdDetalhe">0 lançamentos · pagas no PIX</div>
+            </div>
+            <div class="valor" id="fixasTotalValor">R$ ••••</div>
+        </div>
+
+        <div class="cruzado-container" id="cruzadoContainer">
+            <div class="cruzado-title">
+                <span><button class="painel-toggle-btn" id="btnToggleCruzado" onclick="togglePainelCruzado()">...</button> Gastos por Grupo × Forma de Pagamento</span>
+            </div>
+            <div class="painel-conteudo" id="cruzadoConteudo">
+                <div class="cruzado-table-wrap">
+                    <table class="cruzado-table" id="tabelaCruzada">
+                        <thead id="cruzadoThead"></thead>
+                        <tbody id="cruzadoTbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Painéis que antes estavam fora da aba; agora DENTRO da tabGerenciador -->
+        <div class="grupos-container painel-recolhido" id="gruposContainer">
+            <div class="grupos-title">
+                <span><button class="painel-toggle-btn" id="btnToggleGrupos" onclick="togglePainelGrupos()">...</button> Grupos de despesa</span>
+                <div>
+                    <input type="text" id="novoSubgrupoNome" placeholder="Novo grupo..." style="height: 22px; font-size: 11px; width: 120px;">
+                    <button onclick="adicionarNovoSubgrupo()" style="height: 22px; font-size: 11px; padding: 0 8px; cursor: pointer;">+ Criar</button>
+                </div>
+            </div>
+            <div class="painel-conteudo oculto" id="gruposConteudo">
+                <div class="grupos-grid" id="gridGrupos"></div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <div class="form-group">
+                <input type="hidden" id="editId">
+                <input type="hidden" id="mesOriginalEdicao">
+                <input type="hidden" id="anoOriginalEdicao">
+                <div id="containerMesLancamento">
+                    <label>Lançar em:</label>
+                    <select id="mesLancamentoEdicao">
+                        <option value="0">Janeiro</option><option value="1">Fevereiro</option><option value="2">Março</option>
+                        <option value="3">Abril</option><option value="4">Maio</option><option value="5">Junho</option>
+                        <option value="6">Julho</option><option value="7">Agosto</option><option value="8">Setembro</option>
+                        <option value="9">Outubro</option><option value="10">Novembro</option><option value="11">Dezembro</option>
+                    </select>
+                    <input type="number" id="anoLancamentoEdicao" min="2000" max="2100">
+                    <span id="avisoMoverParcelas">Ao mudar o mês, esta parcela e as seguintes serão reposicionadas.</span>
+                </div>
+                <div>
+                    <label>Tipo:</label>
+                    <select id="tipoDespesa" onchange="alternarCamposTipo();">
+                        <option value="flutuante" selected>Flutuante</option>
+                        <option value="fixa">Fixa</option>
+                    </select>
+                </div>
+                <div id="containerSubgrupo">
+                    <label>Grupo:</label>
+                    <select id="subgrupoSelecionado" onchange="alternarCamposTipo();"></select>
+                </div>
+                <div id="containerFormaPgto">
+                    <label>Forma:</label>
+                    <select id="formaPagamento">
+                        <option value="DINHEIRO">DINHEIRO</option>
+                        <option value="PIX" selected>PIX</option>
+                        <option value="CARTÃO">CARTÃO</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Descrição:</label>
+                    <input type="text" id="nomeDespesa" placeholder="(opcional)" oninput="alternarCamposTipo()">
+                </div>
+                <div>
+                    <label>Valor R$:</label>
+                    <input type="number" id="valorDespesa" step="0.01" placeholder="0.00">
+                </div>
+                <button id="btnAdd" onclick="salvarFormulario()">+ Add</button>
+                <button id="btnCancelar" onclick="limparFormularioNovasMeses(true)">Cancelar</button>
+            </div>
+            <div class="form-group" id="camposAvancados" style="margin-top:6px; padding-top:6px; border-top:1px dashed #ddd;">
+                <div id="containerInfoParcela">
+                    <label>Info/Parc:</label>
+                    <input type="text" id="infoParcela" placeholder="Ex: Fixa ou 2/3" value="Fixa">
+                </div>
+                <div id="containerDataCompraFlutuante">
+                    <label>Data Compra:</label>
+                    <input type="date" id="dataCompraFlutuante">
+                </div>
+                <div id="containerQtdGerarParcelas">
+                    <label>Gerar Parc:</label>
+                    <input type="number" id="qtdParcelas" min="1" max="72" value="1">
+                </div>
+            </div>
+        </div>
+
+        <div class="lists-container">
+            <div class="list-section">
+                <h3>Despesas Fixas <span style="font-weight:normal;color:#7f8c8d;font-size:10px;">(clique na linha para colorir)</span></h3>
+                <table>
+                    <colgroup>
+                        <col class="col-handle" style="width: 25px;">
+                        <col style="width: 40%;"><col style="width: 20%;"><col style="width: 80px;">
+                        <col style="width: 20%;"><col class="col-acoes" style="width: 100px;">
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <th class="col-handle"></th>
+                            <th>Item</th>
+                            <th>Info/Parc.</th>
+                            <th>Dt. Compra</th>
+                            <th>Valor (R$)</th>
+                            <th class="col-acoes" style="text-align:center;">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="listaFixas" ondragover="permitirSoltar(event)"></tbody>
+                </table>
+            </div>
+
+            <div class="list-section">
+                <h3 style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;">
+                    <span>Despesas Flutuantes <span style="font-weight:normal;color:#7f8c8d;font-size:10px;">(clique na linha para colorir)</span></span>
+                    <input type="text" id="buscaDespesas" placeholder="Buscar..." oninput="atualizarBuscaDespesas(this.value)" style="height:22px;font-size:11px;width:150px;">
+                </h3>
+                <table>
+                    <colgroup>
+                        <col class="col-handle" style="width: 25px;">
+                        <col style="width: 100px;"><col style="width: 90px;"><col style="width: 25%;">
+                        <col style="width: 80px;"><col style="width: 50px;"><col style="width: 80px;">
+                        <col class="col-acoes" style="width: 90px;">
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <th class="col-handle"></th>
+                            <th>Grupo</th>
+                            <th>Forma</th>
+                            <th>Descrição</th>
+                            <th>Dt. Compra</th>
+                            <th>Parc.</th>
+                            <th>Valor (R$)</th>
+                            <th class="col-acoes" style="text-align: center;">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="listaFlutuantes" ondragover="permitirSoltar(event)"></tbody>
+                </table>
+            </div>
+        </div>
+    </div> <!-- fecha tabGerenciador -->
+
+    <!-- ABA PAGAMENTOS -->
+    <div id="tabPagamentos" class="tab-conteudo">
+        <div class="controle-resumo" id="controleResumo"></div>
+        <div class="controle-toolbar">
+            <span style="font-weight:bold;font-size:11px;color:#7f8c8d;text-transform:uppercase;">Filtro:</span>
+            <button class="filtro-btn ativo" id="filtroTodos" onclick="setFiltroPagamentos('todos')">Todos</button>
+            <button class="filtro-btn" id="filtroPendentes" onclick="setFiltroPagamentos('pendentes')">Pendentes</button>
+            <button class="filtro-btn" id="filtroPagos" onclick="setFiltroPagamentos('pagos')">Pagos</button>
+            <span style="flex:1;"></span>
+            <button class="acao-massa" onclick="marcarTodosPagos()">✓ Marcar todos como pagos</button>
+            <button class="acao-massa" style="background:#7f8c8d;" onclick="desmarcarTodosPagos()">↺ Desmarcar todos</button>
+        </div>
+        <div style="overflow-x:auto;border:1px solid #e0e0e0;border-radius:4px;">
+            <table class="tabela-controle">
+                <thead>
+                    <tr>
+                        <th class="checkbox-cell">Pago</th>
+                        <th class="col-tipo">Tipo</th>
+                        <th>Grupo</th>
+                        <th>Descrição</th>
+                        <th>Forma</th>
+                        <th>Parc.</th>
+                        <th>Dt. Compra</th>
+                        <th class="right">Valor</th>
+                        <th>Dt. Pagamento</th>
+                    </tr>
+                </thead>
+                <tbody id="tabelaControleBody"></tbody>
+            </table>
+        </div>
+    </div> <!-- fecha tabPagamentos -->
+
+    <!-- ABA PREVISÃO 12 MESES -->
+    <div id="tabPrevisao" class="tab-conteudo">
+	
+	        <div class="parcelamentos-container" id="parcelamentosContainer">
+            <div class="parcelamentos-title">
+                <span><button class="painel-toggle-btn" id="btnToggleParcelamentos" onclick="togglePainelParcelamentos()">...</button> Parcelamentos em andamento</span>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button class="btn-filtro-parcelas ativo" id="btnFiltroParcelasTodos" onclick="setFiltroParcelamentos('todos')">Todos</button>
+                    <button class="btn-filtro-parcelas" id="btnFiltroParcelasPendentes" onclick="setFiltroParcelamentos('pendentes')">Pendentes</button>
+                    <button class="btn-filtro-parcelas" id="btnFiltroParcelasCompletos" onclick="setFiltroParcelamentos('completos')">Completos</button>
+                    <button onclick="verificarParcelasFuturasCartao()">🔎 Auditar</button>
+                </div>
+            </div>
+            <div class="painel-conteudo" id="parcelamentosConteudo">
+                <div class="parcelamentos-resumo" id="resumoParcelamentos">Nenhum parcelamento encontrado.</div>
+                <div class="parcelamentos-table-wrap">
+                    <table class="parcelamentos-table">
+                        <thead>
+                            <tr><th>Subgrupo</th><th>Item</th><th>Parcela base</th><th>Faltam</th><th>Situação</th></tr>
+                        </thead>
+                        <tbody id="listaParcelamentos"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+	
+        <div class="previsao-container" id="previsaoContainer">
+            <div class="previsao-title">
+                <span>📅 Previsão dos Próximos 12 Meses</span>
+                <button onclick="imprimirPrevisao12Meses()">Imprimir previsão</button>
+            </div>
+            <div class="painel-conteudo" id="previsaoConteudo">
+                <div class="previsao-grid" id="gridPrevisao12"></div>
+            </div>
+        </div>
+    </div>
+</div> <!-- fecha container -->
+
+<div id="modalDetalhe" class="modal-detalhe-overlay" onclick="if(event.target===this) fecharModalDetalhe()">
+    <div class="modal-detalhe-box">
+        <h3 id="detalheTitulo">Detalhes</h3>
+        <div class="subtitulo" id="detalheSubtitulo"></div>
+        <div id="detalheConteudo"></div>
+        <div style="display:flex;justify-content:flex-end;margin-top:8px;">
+            <button class="fechar" onclick="fecharModalDetalhe()">Fechar</button>
+        </div>
+    </div>
+</div>
+
+<div id="modalRegrasCores" class="modal-regras-overlay" onclick="if(event.target===this) fecharConfiguracaoRegras()">
+    <div class="modal-regras-box">
+        <h3>Cores e regras automáticas</h3>
+        <p class="modal-regras-ajuda">Regras de cor aplicadas na exibição. Cores manuais têm prioridade.</p>
+        <table class="tabela-regras">
+            <thead><tr><th>Ativa</th><th>Aplicar quando</th><th>Texto/condição</th><th>Fundo</th><th>Fonte</th><th></th></tr></thead>
+            <tbody id="tbodyRegrasCores"></tbody>
+        </table>
+        <div class="modal-regras-acoes">
+            <div class="grupo">
+                <button onclick="adicionarRegraCor()">+ Nova regra</button>
+                <button onclick="restaurarRegrasPadrao()">Restaurar padrões</button>
+            </div>
+            <div class="grupo">
+                <button onclick="fecharConfiguracaoRegras()">Cancelar</button>
+                <button class="btn-success-regra" onclick="salvarConfiguracaoRegras()">Salvar e aplicar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="modalRegrasAuto" class="modal-regras-auto-overlay" onclick="if(event.target===this) fecharConfiguracaoRegrasAuto()">
+    <div class="modal-regras-auto-box">
+        <h3>Regras automáticas: item → grupo</h3>
+        <p class="modal-regras-auto-ajuda">Se o nome do item contiver o termo, o grupo é ajustado automaticamente.</p>
+        <table class="tabela-regras-auto">
+            <thead><tr><th>Ativa</th><th>Se o item contém</th><th>Mudar grupo para</th><th></th></tr></thead>
+            <tbody id="tbodyRegrasAuto"></tbody>
+        </table>
+        <div class="modal-regras-auto-acoes">
+            <div class="grupo">
+                <button onclick="adicionarRegraAuto()">+ Nova regra</button>
+                <button onclick="restaurarRegrasAutoPadrao()">Restaurar padrões</button>
+            </div>
+            <div class="grupo">
+                <button onclick="fecharConfiguracaoRegrasAuto()">Cancelar</button>
+                <button class="btn-auto-success" onclick="salvarConfiguracaoRegrasAuto()">Salvar e aplicar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="paletaCoresDespesa" class="cor-palette"></div>
+
+<div id="modalPrint" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99999;justify-content:center;align-items:center;">
+    <div style="background:white;padding:20px;border-radius:8px;min-width:320px;box-shadow:0 4px 20px rgba(0,0,0,.3);">
+        <h3 style="margin:0 0 12px;font-size:14px;color:#2c3e50;">Imprimir Relatório</h3>
+        <label style="font-size:11px;font-weight:bold;color:#7f8c8d;display:block;margin-bottom:4px;">FILTRO</label>
+        <select id="printFiltroTipo" style="width:100%;margin-bottom:14px;height:28px;font-size:12px;">
+            <option value="tudo">Tudo (Fixas + Flutuantes)</option>
+            <option value="fixas">Apenas Fixas</option>
+            <option value="flutuantes">Apenas Flutuantes</option>
+        </select>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+            <button onclick="fecharModalPrint()" style="padding:0 12px;height:28px;font-size:12px;cursor:pointer;">Cancelar</button>
+            <button onclick="executarImpressao()" style="padding:0 12px;height:28px;font-size:12px;background:#2c3e50;color:white;border:none;border-radius:3px;cursor:pointer;font-weight:bold;">Imprimir</button>
+        </div>
+    </div>
+</div>
+
+<script>
+/* ============================ CONSTANTES ============================ */
+const nomesMeses = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+const FORMAS_PAGAMENTO = ["DINHEIRO","PIX","CARTÃO"];
+const MAPA_CONVERSAO_FORMAS = {
+    'DEBITO':'CARTÃO','DÉBITO':'CARTÃO','CARTAO PRINCIPAL':'CARTÃO','CARTÃO PRINCIPAL':'CARTÃO',
+    'CARTAO ADICIONAL':'CARTÃO','CARTÃO ADICIONAL':'CARTÃO','CARTAO':'CARTÃO','CREDITO':'CARTÃO',
+    'CRÉDITO':'CARTÃO','BOLETO':'CARTÃO','PARCELADO':'CARTÃO'
+};
+
+let dataAtual = new Date();
+let mesAtual = dataAtual.getMonth();
+let anoAtual = dataAtual.getFullYear();
+let valoresOcultos = localStorage.getItem('valores_ocultos_padrao') === null ? false : localStorage.getItem('valores_ocultos_padrao') === '1';
+const SUBGRUPO_FIXAS_PROTEGIDO = 'DESPESAS FIXAS';
+
+function normalizarNomeSubgrupo(nome){ return String(nome || '').trim().toUpperCase(); }
+function isSubgrupoProtegido(nome){ return normalizarNomeSubgrupo(nome) === SUBGRUPO_FIXAS_PROTEGIDO; }
+
+let previsao12Oculta = localStorage.getItem('previsao12_oculta') === null ? false  : localStorage.getItem('previsao12_oculta') === '1';
+let parcelamentosOculto = localStorage.getItem('parcelamentos_oculto') === null ? false  : localStorage.getItem('parcelamentos_oculto') === '1';
+let dashboardOculto = localStorage.getItem('dashboard_oculto') === null ? false  : localStorage.getItem('dashboard_oculto') === '1';
+let cruzadoOculto = localStorage.getItem('cruzado_oculto') === null ? false  : localStorage.getItem('cruzado_oculto') === '1';
+
+let gruposOculto = localStorage.getItem('grupos_oculto') === null ? true : localStorage.getItem('grupos_oculto') === '1';
+
+let filtroParcelamentos = 'todos';
+
+const subgruposPadrao = ["MERCADO","QUITANDA","FARMACIA","LANCHES","PADARIA","OUTROS"];
+
+let financas = JSON.parse(localStorage.getItem('financas_dados_v7')) || { rendas:{}, despesas:[], subgrupos: subgruposPadrao };
+if (!financas.subgrupos) financas.subgrupos = [...subgruposPadrao];
+subgruposPadrao.forEach(s => { if (!financas.subgrupos.includes(s)) financas.subgrupos.push(s); });
+
+const REGRAS_AUTO_SUBGRUPO_PADRAO = [
+    { id:'auto-farmacia', ativa:true, termo:'FARMACIA', subgrupo:'FARMACIA' },
+    { id:'auto-drogaria', ativa:true, termo:'DROGARIA', subgrupo:'FARMACIA' },
+    { id:'auto-mercado', ativa:true, termo:'MERCADO', subgrupo:'MERCADO' },
+    { id:'auto-padaria', ativa:true, termo:'PADARIA', subgrupo:'PADARIA' },
+    { id:'auto-quitanda', ativa:true, termo:'QUITANDA', subgrupo:'QUITANDA' },
+    { id:'auto-lanche', ativa:false, termo:'LANCHE', subgrupo:'LANCHES' },
+    { id:'auto-ifood', ativa:false, termo:'IFOOD', subgrupo:'LANCHES' },
+    { id:'auto-pizza', ativa:false, termo:'PIZZA', subgrupo:'LANCHES' }
+];
+if (!financas.regrasAutoSubgrupo) financas.regrasAutoSubgrupo = REGRAS_AUTO_SUBGRUPO_PADRAO.map(r => ({...r}));
+
+let senhaSalva = localStorage.getItem('financas_senha');
+let senhaCamuflagemSalva = localStorage.getItem('financas_senha_camuflagem');
+let protecaoLoginAtiva = localStorage.getItem('financas_login_ativo') === '1';
+
+/* ============================ CONVERSÃO FORMAS ANTIGAS ============================ */
+function converterFormasAntigas() {
+    let convertidas = 0;
+    (financas.despesas || []).forEach(d => {
+        if (d.tipo !== 'flutuante') return;
+        const f = String(d.formaPagamento || '').trim().toUpperCase();
+        if (!f) return;
+        if (FORMAS_PAGAMENTO.includes(f)) return;
+        d.formaPagamento = MAPA_CONVERSAO_FORMAS[f] || 'CARTÃO';
+        convertidas++;
+    });
+    if (convertidas > 0) salvarDados();
+    return convertidas;
+}
+function converterFormasAntigasManual() {
+    const c = converterFormasAntigas();
+    if (c === 0) alert('Nenhuma conversão necessária.');
+    else { alert(`${c} despesa(s) convertidas para CARTÃO.`); renderizarDados(); }
+}
+
+/* ============================ INICIALIZAÇÃO ============================ */
+window.addEventListener('DOMContentLoaded', function() {
+    try {
+        if (protecaoLoginAtiva && (!senhaSalva || senhaSalva.trim() === "")) {
+            document.getElementById('lockScreen').style.display = 'flex';
+            document.getElementById('lockTitle').innerHTML = "Cadastre uma Nova Senha";
+            document.getElementById('passwordInput').placeholder = "Crie sua senha";
+        } else if (protecaoLoginAtiva) {
+            document.getElementById('lockScreen').style.display = 'flex';
+        } else {
+            document.getElementById('lockScreen').style.display = 'none';
+        }
+
+        converterFormasAntigas();
+        atualizarBotaoProtecaoLogin();
+        atualizarLabelPeriodo();
+        carregarRendaDoMes();
+        atualizarSelectSubgrupos();
+        document.getElementById('tipoDespesa').value = 'flutuante';
+        alternarCamposTipo();
+        
+        document.getElementById('dataCompraFlutuante').value = ''; 
+        preencherDataHoje();
+
+        renderizarDados();
+        aplicarEstadoPainelDashboard();
+        aplicarEstadoPainelParcelamentos();
+        aplicarEstadoPainelPrevisao();
+        aplicarEstadoPainelCruzado();
+        aplicarEstadoPainelGrupos();
+        atualizarMenuPadraoPaineis();
+        atualizarMenuPadraoValores();
+        montarPaletaCoresDespesa();
+        atualizarBotaoVisibilidadeGeral();
+    } catch (e) {
+        console.error('Erro na inicialização:', e);
+        document.getElementById('lockScreen').style.display = 'none';
+    }
+});
+
+/* ============================ SENHAS ============================ */
+function verificarSenha() {
+    const input = document.getElementById('passwordInput').value;
+    if (!senhaSalva || senhaSalva.trim() === "") {
+        if (input.trim() === "") { alert("A senha não pode ser vazia."); return; }
+        localStorage.setItem('financas_senha', input);
+        senhaSalva = input;
+        alert("Senha cadastrada!");
+        document.getElementById('lockScreen').style.display = 'none';
+    } else {
+        if (input === senhaSalva) {
+            document.getElementById('lockScreen').style.display = 'none';
+            document.getElementById('passwordInput').value = '';
+        } else alert("Senha incorreta!");
+    }
+}
+function atualizarBotaoProtecaoLogin() {
+    const btn = document.getElementById('btnToggleLoginSenha');
+    if (!btn) return;
+    btn.textContent = protecaoLoginAtiva ? '🔓 Desativar proteção por senha' : '🔒 Ativar proteção por senha';
+}
+function toggleProtecaoLogin() {
+    if (protecaoLoginAtiva) {
+        if (!confirm('Desativar a senha de entrada? A senha será mantida para reativar depois.')) return;
+        protecaoLoginAtiva = false;
+        localStorage.setItem('financas_login_ativo', '0');
+        document.getElementById('lockScreen').style.display = 'none';
+        atualizarBotaoProtecaoLogin();
+        return;
+    }
+    if (!senhaSalva || senhaSalva.trim() === '') {
+        const novaSenha = prompt('Crie a senha:');
+        if (!novaSenha || novaSenha.trim() === '') return;
+        senhaSalva = novaSenha;
+        localStorage.setItem('financas_senha', novaSenha);
+    }
+    protecaoLoginAtiva = true;
+    localStorage.setItem('financas_login_ativo', '1');
+    atualizarBotaoProtecaoLogin();
+    alert('Proteção reativada.');
+}
+function alterarSenhaCtrl() {
+    if (prompt("Senha de LOGIN atual:") === senhaSalva) {
+        const nova = prompt("NOVA senha:");
+        if (nova && nova.trim()) {
+            localStorage.setItem('financas_senha', nova);
+            senhaSalva = nova;
+            alert("Alterada!");
+        }
+    } else alert("Senha incorreta.");
+}
+function alterarSenhaCamuflagemCtrl() {
+    const atual = prompt("Senha de CAMUFLAGEM atual (em branco se nunca criou):");
+    if ((!senhaCamuflagemSalva && atual === "") || (atual === senhaCamuflagemSalva)) {
+        const nova = prompt("NOVA senha de CAMUFLAGEM:");
+        if (nova && nova.trim()) {
+            localStorage.setItem('financas_senha_camuflagem', nova);
+            senhaCamuflagemSalva = nova;
+            alert("Alterada!");
+        }
+    } else alert("Senha incorreta.");
+}
+
+/* ============================ NAVEGAÇÃO ============================ */
+function atualizarLabelPeriodo() {
+    document.getElementById('labelMesAno').innerHTML = `${nomesMeses[mesAtual]} / ${anoAtual}`;
+}
+function mudarMes(direcao) {
+    if (document.getElementById('editId').value !== "") limparFormularioNovasMeses(false);
+    mesAtual += direcao;
+    if (mesAtual > 11) { mesAtual = 0; anoAtual++; }
+    if (mesAtual < 0) { mesAtual = 11; anoAtual--; }
+    atualizarLabelPeriodo();
+    carregarRendaDoMes();
+    preencherDataHoje();
+    renderizarDados();
+    if (abaAtual === 'pagamentos') renderizarControlePagamentos();
+}
+function carregarRendaDoMes() {
+    const chave = `${anoAtual}-${mesAtual}`;
+    const renda = financas.rendas[chave] || 0;
+    if (valoresOcultos) {
+        document.getElementById('rendaInput').type = "text";
+        document.getElementById('rendaInput').value = "••••";
+    } else {
+        document.getElementById('rendaInput').type = "number";
+        document.getElementById('rendaInput').value = renda.toFixed(2);
+    }
+}
+function atualizarRenda(valor) {
+    if (valoresOcultos) return;
+    const chave = `${anoAtual}-${mesAtual}`;
+    financas.rendas[chave] = parseFloat(valor) || 0;
+    salvarDados();
+    recalcularTotais();
+}
+
+/* ============================ FORMULÁRIO ============================ */
+function preencherDataHoje() {
+    const inputData = document.getElementById('dataCompraFlutuante');
+    if (inputData && inputData.value === '') {
+        const hoje = new Date();
+        const ano = hoje.getFullYear();
+        const mes = String(hoje.getMonth() + 1).padStart(2, '0');
+        const dia = String(hoje.getDate()).padStart(2, '0');
+        inputData.value = `${ano}-${mes}-${dia}`;
+    }
+}
+
+function alternarCamposTipo() {
+    const tipo = document.getElementById('tipoDespesa').value;
+    const isEditing = document.getElementById('editId').value !== "";
+    const containerSubgrupo = document.getElementById('containerSubgrupo');
+    const containerForma = document.getElementById('containerFormaPgto');
+    const infoInput = document.getElementById('infoParcela');
+
+    if (tipo === "fixa") {
+        containerSubgrupo.style.display = "none";
+        containerForma.style.display = "none";
+        if (!isEditing) {
+            if (infoInput) infoInput.value = "Fixa";
+            document.getElementById('formaPagamento').value = 'PIX';
+        }
+    } else {
+        containerSubgrupo.style.display = "flex";
+        containerForma.style.display = "flex";
+        if (!isEditing) {
+            const sub = document.getElementById('subgrupoSelecionado').value || '';
+            if (infoInput) infoInput.value = sub.startsWith("CARTAO") ? "1/1" : "";
+        }
+    }
+}
+function atualizarSelectSubgrupos() {
+    const select = document.getElementById('subgrupoSelecionado');
+    select.innerHTML = '';
+    financas.subgrupos.forEach(sub => {
+        const opt = document.createElement('option');
+        opt.value = sub; opt.textContent = sub;
+        select.appendChild(opt);
+    });
+}
+function adicionarNovoSubgrupo() {
+    const input = document.getElementById('novoSubgrupoNome');
+    const nome = input.value.trim().toUpperCase();
+    if (!nome) return;
+    if (isSubgrupoProtegido(nome)) { alert('Protegido.'); return; }
+    if (financas.subgrupos.includes(nome)) { alert("Já existe!"); return; }
+    financas.subgrupos.push(nome);
+    input.value = '';
+    salvarDados(); atualizarSelectSubgrupos(); renderizarDados();
+}
+function editarSubgrupo(nomeAtual) {
+    if (isSubgrupoProtegido(nomeAtual)) { alert('Protegido.'); return; }
+    if (!confirm(`Renomear "${nomeAtual}"?`)) return;
+    const novoNome = prompt('Novo nome:', nomeAtual);
+    if (!novoNome || !novoNome.trim()) return;
+    const nome = novoNome.trim().toUpperCase();
+    const atualNorm = normalizarNomeSubgrupo(nomeAtual);
+    const novoNorm = normalizarNomeSubgrupo(nome);
+    if (isSubgrupoProtegido(nome)) { alert('Protegido.'); return; }
+    if (financas.subgrupos.some(s => normalizarNomeSubgrupo(s) === novoNorm && normalizarNomeSubgrupo(s) !== atualNorm)) {
+        alert('Já existe.'); return;
+    }
+    const idx = financas.subgrupos.findIndex(s => normalizarNomeSubgrupo(s) === atualNorm);
+    if (idx >= 0) financas.subgrupos[idx] = nome;
+    financas.despesas.forEach(d => {
+        if (d.tipo === 'flutuante' && normalizarNomeSubgrupo(d.subgrupo || '') === atualNorm) d.subgrupo = nome;
+    });
+    salvarDados(); atualizarSelectSubgrupos(); renderizarDados();
+}
+function excluirSubgrupo(nome) {
+    if (isSubgrupoProtegido(nome)) { alert('Protegido.'); return; }
+    const qtd = financas.despesas.filter(d => d.subgrupo === nome).length;
+    let msg = `Excluir o grupo "${nome}"?`;
+    if (qtd > 0) msg += `\n${qtd} despesa(s) irão para OUTROS.`;
+    if (!confirm(msg)) return;
+    financas.despesas.forEach(d => { if (d.subgrupo === nome) d.subgrupo = 'OUTROS'; });
+    financas.subgrupos = financas.subgrupos.filter(s => s !== nome);
+    if (!financas.subgrupos.includes('OUTROS')) financas.subgrupos.push('OUTROS');
+    salvarDados(); atualizarSelectSubgrupos(); renderizarDados();
+}
+
+/* ============================ SALVAR ============================ */
+function salvarFormulario() {
+    const idEditando = document.getElementById('editId').value;
+    const tipo = document.getElementById('tipoDespesa').value;
+    const categoryRaw = document.getElementById('nomeDespesa').value.trim();
+    const valor = parseFloat(document.getElementById('valorDespesa').value);
+    let subgrupo = document.getElementById('subgrupoSelecionado').value;
+    let formaPagamento = (document.getElementById('formaPagamento').value || 'PIX').trim().toUpperCase();
+    if (tipo === 'fixa') formaPagamento = 'PIX';
+    if (tipo === 'flutuante' && !FORMAS_PAGAMENTO.includes(formaPagamento)) formaPagamento = 'CARTÃO';
+    const info = (document.getElementById('infoParcela').value || '').trim();
+    const dataCompra = document.getElementById('dataCompraFlutuante').value;
+
+    if (isNaN(valor)) { alert("Informe o valor."); return; }
+    if (tipo === 'flutuante' && categoryRaw) subgrupo = aplicarRegraAutoSubgrupo(categoryRaw, subgrupo);
+
+    let category = categoryRaw;
+if (!category) {
+    if (tipo === 'flutuante') {
+        const sub = (subgrupo || 'OUTROS').toUpperCase();
+        const qtd = financas.despesas.filter(d =>
+            d.mes === mesAtual && d.ano === anoAtual &&
+            d.tipo === 'flutuante' &&
+            (d.subgrupo || 'OUTROS').toUpperCase() === sub
+        ).length + 1;
+        category = `${sub} #${qtd}`;
+    } else {
+        category = 'Despesa Fixa';
+    }
+}
+
+    const backupEdicao = window._backupEdicao || [];
+    const referencialId = idEditando && backupEdicao[0]
+        ? (backupEdicao[0].referencialId || backupEdicao[0].id.split('_')[0])
+        : Date.now().toString();
+    let m = idEditando ? parseInt(document.getElementById('mesLancamentoEdicao').value) : mesAtual;
+    let a = idEditando ? parseInt(document.getElementById('anoLancamentoEdicao').value) : anoAtual;
+    if (isNaN(m) || m < 0 || m > 11 || isNaN(a)) { alert('Mês/ano inválidos.'); return; }
+    const totalGerar = parseInt(document.getElementById('qtdParcelas').value) || 1;
+
+    let parcelaIni = 1, totalParc = totalGerar;
+    if (info && info.includes('/')) {
+        const p = info.split('/');
+        const pa = parseInt(p[0]), pt = parseInt(p[1]);
+        if (!isNaN(pa) && !isNaN(pt)) { parcelaIni = pa; totalParc = pt; }
+    }
+    if (idEditando && totalGerar !== 1 && totalParc === parcelaIni) totalParc = (parcelaIni + totalGerar) - 1;
+
+    const primeiro = backupEdicao[0] || {};
+    const corFundo = primeiro.corFundo || '';
+    const corFonte = primeiro.corFonte || '';
+    const oculto = !!primeiro.oculto;
+
+    for (let i = 0; i < totalGerar; i++) {
+        let infoGerada = info;
+        if (info.includes('/') || totalGerar > 1) {
+            const n = parcelaIni + i;
+            infoGerada = `${n}/${totalGerar > 1 && !info.includes('/') ? totalGerar : totalParc}`;
+        }
+financas.despesas.push({
+    id: `${referencialId}_${i}`,
+    referencialId: referencialId,
+    mes: m,
+    ano: a,
+    tipo: tipo,
+    subgrupo: tipo === 'flutuante' ? subgrupo : '',
+    formaPagamento: tipo === 'flutuante' ? formaPagamento : 'PIX',
+    categoria: category,
+    info: infoGerada,
+    dataCompra: formatarDataBR(dataCompra),
+    valor: valor,
+    status: i === 0 ? (primeiro.status || 'default') : 'default',
+    corFundo: corFundo,
+    corFonte: corFonte,
+    oculto: oculto,
+    criadoEm: Date.now()
+});
+        m++; if (m > 11) { m = 0; a++; }
+    }
+
+    window._backupEdicao = [];
+    document.getElementById('editId').value = '';
+    salvarDados();
+    renderizarDados();
+    limparFormularioNovasMeses(false);
+}
+
+function limparFormularioNovasMeses(deveRenderizar) {
+    const idEditando = document.getElementById('editId').value;
+    const backupEdicao = window._backupEdicao || [];
+    if (idEditando && backupEdicao.length > 0) {
+        financas.despesas = [...financas.despesas, ...backupEdicao];
+        window._backupEdicao = [];
+        salvarDados();
+        if (deveRenderizar) renderizarDados();
+    }
+    document.getElementById('editId').value = '';
+    document.getElementById('containerMesLancamento').style.display = 'none';
+    document.getElementById('tipoDespesa').value = 'flutuante';
+    document.getElementById('nomeDespesa').value = '';
+    document.getElementById('valorDespesa').value = '';
+    document.getElementById('qtdParcelas').value = '1';
+    document.getElementById('dataCompraFlutuante').value = '';
+    document.getElementById('infoParcela').value = '';
+    document.getElementById('formaPagamento').value = 'PIX';
+    document.getElementById('btnAdd').innerText = "+ Add";
+    document.getElementById('btnAdd').style.background = "var(--success)";
+    document.getElementById('btnCancelar').style.display = "none";
+    alternarCamposTipo();
+    
+    document.getElementById('dataCompraFlutuante').value = ''; 
+    preencherDataHoje();
+}
+
+function deletarDespesa(id, referencialId, info) {
+    if (!confirm("Excluir esta despesa?")) return;
+    if (info && info.includes('/')) {
+        if (confirm("Apagar também as próximas parcelas?")) {
+            const nAtual = parseInt(info.split('/')[0]);
+            const refId = referencialId || id.split('_')[0];
+            financas.despesas = financas.despesas.filter(d => {
+                const dRef = d.referencialId || d.id.split('_')[0];
+                if (dRef === refId) {
+                    const numP = parseInt((d.info || '1').split('/')[0]);
+                    return numP < nAtual;
+                }
+                return true;
+            });
+            salvarDados(); renderizarDados(); return;
+        }
+    }
+    financas.despesas = financas.despesas.filter(d => d.id !== id);
+    salvarDados(); renderizarDados();
+}
+
+function salvarDados() {
+    localStorage.setItem('financas_dados_v7', JSON.stringify(financas));
+}
+function formatarDataBR(s) {
+    if (!s) return "";
+    if (s.includes('.')) return s;
+    const p = s.split('-');
+    if (p.length !== 3) return s;
+    return `${p[2]}.${p[1]}.${p[0]}`;
+}
+function formatarDataISO(s) {
+    if (!s || !s.includes('.')) return "";
+    const p = s.split('.');
+    return `${p[2]}-${p[1]}-${p[0]}`;
+}
+function chaveDataOrdenacao(dataStr) {
+    if (!dataStr) return 0;
+    const s = String(dataStr).trim();
+    let m = s.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+    if (m) return Number(m[3] + m[2] + m[1]); // DD.MM.AAAA → AAAAMMDD
+    m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (m) return Number(m[1] + m[2] + m[3]); // AAAA-MM-DD → AAAAMMDD
+    return 0;
+}
+
+function iniciarEdicaoNoTopo(id) {
+    if (document.getElementById('editId').value !== "") limparFormularioNovasMeses(false);
+    const despesa = financas.despesas.find(d => d.id === id);
+    if (!despesa) return;
+    window._backupEdicao = [];
+    const info = despesa.info || '';
+    const refId = despesa.referencialId || despesa.id.split('_')[0];
+
+    if (info && info.includes('/')) {
+        const nAtual = parseInt(info.split('/')[0]);
+        window._backupEdicao = financas.despesas.filter(d => {
+            const dRef = d.referencialId || d.id.split('_')[0];
+            if (dRef === refId) {
+                const numP = parseInt((d.info || '1').split('/')[0]);
+                return numP >= nAtual;
+            }
+            return false;
+        });
+        financas.despesas = financas.despesas.filter(d => !window._backupEdicao.includes(d));
+    } else {
+        window._backupEdicao.push(despesa);
+        financas.despesas = financas.despesas.filter(d => d.id !== id);
+    }
+
+    document.getElementById('editId').value = despesa.id;
+    document.getElementById('mesOriginalEdicao').value = despesa.mes;
+    document.getElementById('anoOriginalEdicao').value = despesa.ano;
+    document.getElementById('mesLancamentoEdicao').value = despesa.mes;
+    document.getElementById('anoLancamentoEdicao').value = despesa.ano;
+    document.getElementById('containerMesLancamento').style.display = 'flex';
+    document.getElementById('tipoDespesa').value = despesa.tipo;
+    document.getElementById('nomeDespesa').value = despesa.categoria;
+    document.getElementById('valorDespesa').value = despesa.valor;
+    document.getElementById('infoParcela').value = despesa.info || '';
+    document.getElementById('formaPagamento').value = FORMAS_PAGAMENTO.includes((despesa.formaPagamento||'').toUpperCase()) ? despesa.formaPagamento : 'PIX';
+    document.getElementById('qtdParcelas').value = Math.max(1, window._backupEdicao.length);
+    document.getElementById('dataCompraFlutuante').value = formatarDataISO(despesa.dataCompra);
+    if (despesa.tipo === 'flutuante') document.getElementById('subgrupoSelecionado').value = despesa.subgrupo || 'OUTROS';
+    alternarCamposTipo();
+    document.getElementById('btnAdd').innerText = "Salvar";
+    document.getElementById('btnAdd').style.background = "#27ae60";
+    document.getElementById('btnCancelar').style.display = "inline-block";
+    salvarDados(); renderizarDados();
+    document.querySelector('.form-section').scrollIntoView({ behavior: 'smooth' });
+}
+
+/* ============================ REGRAS AUTO ============================ */
+let regrasAutoEdicao = [];
+function normalizarParaBusca(txt) {
+    return String(txt || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toUpperCase();
+}
+function aplicarRegraAutoSubgrupo(categoria, subgrupoAtual) {
+    if (!categoria) return subgrupoAtual;
+    const catNorm = normalizarParaBusca(categoria);
+    for (const r of (financas.regrasAutoSubgrupo || [])) {
+        if (!r.ativa) continue;
+        const t = normalizarParaBusca(r.termo);
+        if (!t) continue;
+        if (catNorm.includes(t) && financas.subgrupos.some(s => normalizarNomeSubgrupo(s) === normalizarNomeSubgrupo(r.subgrupo))) {
+            return r.subgrupo;
+        }
+    }
+    return subgrupoAtual;
+}
+function abrirConfiguracaoRegrasAuto() {
+    regrasAutoEdicao = (financas.regrasAutoSubgrupo || []).map(r => ({...r}));
+    renderizarEditorRegrasAuto();
+    document.getElementById('modalRegrasAuto').style.display = 'flex';
+}
+function fecharConfiguracaoRegrasAuto() { document.getElementById('modalRegrasAuto').style.display = 'none'; }
+function renderizarEditorRegrasAuto() {
+    const tbody = document.getElementById('tbodyRegrasAuto');
+    if (!tbody) return;
+    tbody.innerHTML = regrasAutoEdicao.map((r, i) => `
+        <tr>
+            <td><input type="checkbox" ${r.ativa ? 'checked' : ''} onchange="atualizarRegraAutoEdicao(${i},'ativa',this.checked)"></td>
+            <td><input type="text" value="${String(r.termo||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" oninput="atualizarRegraAutoEdicao(${i},'termo',this.value)" placeholder="Ex.: FARMACIA"></td>
+            <td><select onchange="atualizarRegraAutoEdicao(${i},'subgrupo',this.value)">
+                ${financas.subgrupos.map(s => `<option value="${s}" ${s === r.subgrupo ? 'selected' : ''}>${s}</option>`).join('')}
+            </select></td>
+            <td><button class="excluir" onclick="excluirRegraAuto(${i})">🗑️</button></td>
+        </tr>`).join('');
+}
+function atualizarRegraAutoEdicao(i, c, v) { regrasAutoEdicao[i][c] = v; }
+function excluirRegraAuto(i) { regrasAutoEdicao.splice(i, 1); renderizarEditorRegrasAuto(); }
+function adicionarRegraAuto() { regrasAutoEdicao.push({ id:'auto-'+Date.now(), ativa:true, termo:'', subgrupo: financas.subgrupos[0]||'OUTROS' }); renderizarEditorRegrasAuto(); }
+function restaurarRegrasAutoPadrao() { if (!confirm('Restaurar padrões?')) return; regrasAutoEdicao = REGRAS_AUTO_SUBGRUPO_PADRAO.map(r => ({...r})); renderizarEditorRegrasAuto(); }
+function salvarConfiguracaoRegrasAuto() {
+    financas.regrasAutoSubgrupo = regrasAutoEdicao.map(r => ({...r, termo: String(r.termo||'').trim(), subgrupo: normalizarNomeSubgrupo(r.subgrupo)}));
+    salvarDados(); fecharConfiguracaoRegrasAuto(); renderizarDados();
+}
+function reprocessarRegrasNoMes() {
+    if (!financas.regrasAutoSubgrupo || !financas.regrasAutoSubgrupo.length) { alert('Sem regras.'); return; }
+    const desp = financas.despesas.filter(d => d.mes === mesAtual && d.ano === anoAtual && d.tipo === 'flutuante');
+    if (!desp.length) { alert('Sem flutuantes neste mês.'); return; }
+    if (!confirm(`Reprocessar regras em ${desp.length} despesas?`)) return;
+    let alt = 0;
+    desp.forEach(d => {
+        const novo = aplicarRegraAutoSubgrupo(d.categoria, d.subgrupo);
+        if (novo && novo !== d.subgrupo) { d.subgrupo = novo; alt++; }
+    });
+    if (alt === 0) { alert('Nenhuma precisou ser ajustada.'); return; }
+    salvarDados(); renderizarDados();
+    alert(`${alt} despesa(s) ajustada(s).`);
+}
+
+/* ============================ PAINEL CRUZADO ============================ */
+function getFormasAtivas() {
+    const set = new Set(FORMAS_PAGAMENTO);
+    (financas.despesas || []).forEach(d => {
+        if (d.tipo !== 'flutuante') return;
+        const f = String(d.formaPagamento||'').trim().toUpperCase();
+        if (f) set.add(f);
+    });
+    const arr = [...set];
+    const ordenado = FORMAS_PAGAMENTO.filter(f => set.has(f));
+    const resto = arr.filter(f => !FORMAS_PAGAMENTO.includes(f)).sort();
+    return [...ordenado, ...resto];
+}
+function calcularCruzamento() {
+    const formas = getFormasAtivas();
+    const grupos = financas.subgrupos.filter(s => !isSubgrupoProtegido(s));
+    const matriz = {};
+    grupos.forEach(g => {
+        matriz[g] = {};
+        formas.forEach(f => matriz[g][f] = { total: 0, itens: [] });
+    });
+    const desp = financas.despesas.filter(d => d.mes === mesAtual && d.ano === anoAtual && d.tipo === 'flutuante');
+    desp.forEach(d => {
+        const g = d.subgrupo || 'OUTROS';
+        const f = String(d.formaPagamento || 'SEM FORMA').toUpperCase();
+        if (!matriz[g]) matriz[g] = {};
+        if (!matriz[g][f]) matriz[g][f] = { total: 0, itens: [] };
+        matriz[g][f].total += Number(d.valor || 0);
+        matriz[g][f].itens.push(d);
+    });
+    const totalGrupo = {}, totalForma = {};
+    grupos.forEach(g => { totalGrupo[g] = Object.values(matriz[g] || {}).reduce((s, o) => s + o.total, 0); });
+    formas.forEach(f => {
+        let t = 0;
+        grupos.forEach(g => { if (matriz[g] && matriz[g][f]) t += matriz[g][f].total; });
+        totalForma[f] = t;
+    });
+    const totalGeral = Object.values(totalGrupo).reduce((s,v) => s+v, 0);
+    return { formas, grupos, matriz, totalGrupo, totalForma, totalGeral };
+}
+function renderizarPainelCruzado() {
+    const thead = document.getElementById('cruzadoThead');
+    const tbody = document.getElementById('cruzadoTbody');
+    if (!thead || !tbody) return;
+    const { formas, grupos, matriz, totalGrupo, totalForma, totalGeral } = calcularCruzamento();
+    thead.innerHTML = `<tr><th>Grupo</th>${formas.map(f => `<th>${f}</th>`).join('')}<th class="total-col">Total</th></tr>`;
+    if (!grupos.length) {
+        tbody.innerHTML = `<tr><td colspan="${formas.length + 2}" style="text-align:center;color:#7f8c8d;padding:12px;">Nenhum grupo.</td></tr>`;
+        return;
+    }
+    let linhas = '';
+    grupos.forEach(g => {
+        const celulas = formas.map(f => {
+            const o = (matriz[g] && matriz[g][f]) || { total: 0, itens: [] };
+            const v = o.total;
+            const classe = v === 0 ? 'zero' : 'valor-celula';
+            const texto = v === 0 ? '—' : (valoresOcultos ? '••••' : `R$ ${v.toFixed(2).replace('.', ',')}`);
+            const qtd = o.itens.length;
+            const titulo = qtd ? `${qtd} lançamento(s)` : 'Sem lançamentos';
+            const onclick = v === 0 ? '' : `onclick="abrirDetalheCruzado('${g.replace(/'/g,"\\'")}','${f.replace(/'/g,"\\'")}')"`;
+            return `<td class="${classe}" ${onclick} title="${titulo}">${texto}</td>`;
+        }).join('');
+        const tot = totalGrupo[g] || 0;
+        const totTxt = tot === 0 ? '—' : (valoresOcultos ? '••••' : `R$ ${tot.toFixed(2).replace('.', ',')}`);
+        linhas += `<tr><td>${g}</td>${celulas}<td class="total-col">${totTxt}</td></tr>`;
+    });
+    const celulasTotal = formas.map(f => {
+        const t = totalForma[f] || 0;
+        const txt = t === 0 ? '—' : (valoresOcultos ? '••••' : `R$ ${t.toFixed(2).replace('.', ',')}`);
+        return `<td>${txt}</td>`;
+    }).join('');
+    const totGeralTxt = totalGeral === 0 ? '—' : (valoresOcultos ? '••••' : `R$ ${totalGeral.toFixed(2).replace('.', ',')}`);
+    linhas += `<tr class="total-row"><td>TOTAL</td>${celulasTotal}<td class="total-col">${totGeralTxt}</td></tr>`;
+    tbody.innerHTML = linhas;
+}
+function abrirDetalheCruzado(grupo, forma) {
+    const desp = financas.despesas.filter(d =>
+        d.mes === mesAtual && d.ano === anoAtual && d.tipo === 'flutuante' &&
+        (d.subgrupo || 'OUTROS') === grupo &&
+        String(d.formaPagamento || 'SEM FORMA').toUpperCase() === forma
+    );
+    if (!desp.length) return;
+    const total = desp.reduce((s,d) => s + Number(d.valor||0), 0);
+    let linhas = '';
+    desp.forEach(d => {
+        const desc = d.oculto ? 'Despesa Privada' : (d.categoria || '(sem descrição)');
+        const parc = d.oculto ? '••/••' : (d.info || '');
+        const dt = d.oculto ? '••.••.••••' : (d.dataCompra || '');
+        const v = d.oculto ? '••••' : `R$ ${Number(d.valor||0).toFixed(2).replace('.', ',')}`;
+        linhas += `<tr><td>${desc}</td><td>${parc}</td><td>${dt}</td><td class="right">${v}</td></tr>`;
+    });
+    document.getElementById('detalheTitulo').textContent = `${grupo} × ${forma}`;
+    document.getElementById('detalheSubtitulo').textContent = `${nomesMeses[mesAtual]}/${anoAtual} · ${desp.length} lançamento(s)`;
+    document.getElementById('detalheConteudo').innerHTML = `
+        <table>
+            <thead><tr><th>Descrição</th><th>Parc.</th><th>Dt. Compra</th><th class="right">Valor</th></tr></thead>
+            <tbody>${linhas}<tr class="total-detalhe"><td colspan="3">Total</td><td class="right">R$ ${total.toFixed(2).replace('.', ',')}</td></tr></tbody>
+        </table>`;
+    document.getElementById('modalDetalhe').style.display = 'flex';
+}
+function fecharModalDetalhe() { document.getElementById('modalDetalhe').style.display = 'none'; }
+function aplicarEstadoPainelCruzado() {
+    const conteudo = document.getElementById('cruzadoConteudo');
+    const container = document.getElementById('cruzadoContainer');
+    const btn = document.getElementById('btnToggleCruzado');
+    if (!conteudo || !btn) return;
+    if (cruzadoOculto) {
+        conteudo.classList.add('oculto');
+        if (container) container.classList.add('painel-recolhido');
+    } else {
+        conteudo.classList.remove('oculto');
+        if (container) container.classList.remove('painel-recolhido');
+    }
+}
+function togglePainelCruzado() {
+    cruzadoOculto = !cruzadoOculto;
+    localStorage.setItem('cruzado_oculto', cruzadoOculto ? '1' : '0');
+    aplicarEstadoPainelCruzado();
+    if (!cruzadoOculto) renderizarPainelCruzado();
+    atualizarMenuPadraoPaineis();
+}
+
+/* ============================ TOTAIS ============================ */
+function recalcularTotais() {
+    const desp = financas.despesas.filter(d => d.mes === mesAtual && d.ano === anoAtual);
+    let totalFixas = 0, totalFlutuantes = 0, qtdFixas = 0;
+    desp.forEach(d => {
+        if (d.tipo === 'fixa') { totalFixas += Number(d.valor||0); qtdFixas++; }
+        else totalFlutuantes += Number(d.valor||0);
+    });
+    const totalGeral = totalFixas + totalFlutuantes;
+    const chave = `${anoAtual}-${mesAtual}`;
+    const renda = financas.rendas[chave] || 0;
+    const saldo = renda - totalGeral;
+
+    const elFixValor = document.getElementById('fixasTotalValor');
+    const elFixDet = document.getElementById('fixasQtdDetalhe');
+    if (elFixValor) elFixValor.textContent = valoresOcultos ? 'R$ ••••' : `R$ ${totalFixas.toFixed(2).replace('.', ',')}`;
+    if (elFixDet) elFixDet.textContent = `${qtdFixas} lançamento(s) · pagas no PIX`;
+
+    if (valoresOcultos) {
+        document.getElementById('totalFixas').innerHTML = `R$ ••••`;
+        document.getElementById('totalFlutuantes').innerHTML = `R$ ••••`;
+        document.getElementById('totalDespesas').innerHTML = `R$ ••••`;
+        document.getElementById('saldoRestante').innerHTML = `R$ ••••`;
+        document.getElementById('saldoRestante').className = "";
+    } else {
+        document.getElementById('totalFixas').innerHTML = `R$ ${totalFixas.toFixed(2).replace('.', ',')}`;
+        document.getElementById('totalFlutuantes').innerHTML = `R$ ${totalFlutuantes.toFixed(2).replace('.', ',')}`;
+        document.getElementById('totalDespesas').innerHTML = `R$ ${totalGeral.toFixed(2).replace('.', ',')}`;
+        const s = document.getElementById('saldoRestante');
+        s.innerHTML = `R$ ${saldo.toFixed(2).replace('.', ',')}`;
+        s.className = saldo >= 0 ? "status-positivo" : "status-negativo";
+    }
+    if (!cruzadoOculto) renderizarPainelCruzado();
+    renderizarPrevisao12Meses();
+    renderizarGridGrupos();
+    if (!parcelamentosOculto) renderizarPainelParcelamentos(analisarParcelasFuturasCartao());
+    atualizarMenuPadraoPaineis();
+}
+function renderizarGridGrupos() {
+    const grid = document.getElementById('gridGrupos');
+    if (!grid) return;
+    grid.innerHTML = '';
+    financas.subgrupos.filter(s => !isSubgrupoProtegido(s)).forEach(g => {
+        const card = document.createElement('div');
+        card.className = 'grupo-card';
+        card.innerHTML = `<span class="nome">${g}</span>
+            <div class="acoes">
+                <button onclick="editarSubgrupo('${g.replace(/'/g,"\\'")}')" title="Renomear">✏️</button>
+                <button onclick="excluirSubgrupo('${g.replace(/'/g,"\\'")}')" title="Excluir">🗑️</button>
+            </div>`;
+        grid.appendChild(card);
+    });
+}
+
+/* ============================ VISIBILIDADE ============================ */
+function atualizarBotaoVisibilidadeGeral() {
+    const b = document.getElementById('btnOcultarVisao');
+    if (!b) return;
+    if (valoresOcultos) {
+        b.textContent = '+';
+        b.classList.add('btn-visibilidade-mais'); b.classList.remove('btn-visibilidade-menos');
+    } else {
+        b.textContent = '−';
+        b.classList.add('btn-visibilidade-menos'); b.classList.remove('btn-visibilidade-mais');
+    }
+}
+function atualizarMenuPadraoValores() {
+    const b = document.getElementById('cfgValoresPadrao');
+    if (b) b.textContent = `Valores ao abrir: ${valoresOcultos ? 'Ocultos' : 'Visíveis'}`;
+}
+function alternarPadraoValores() {
+    valoresOcultos = !valoresOcultos;
+    localStorage.setItem('valores_ocultos_padrao', valoresOcultos ? '1' : '0');
+    atualizarMenuPadraoValores(); atualizarBotaoVisibilidadeGeral(); carregarRendaDoMes(); renderizarDados();
+}
+function toggleVisibilidadeGeral() {
+    valoresOcultos = !valoresOcultos;
+    atualizarBotaoVisibilidadeGeral(); carregarRendaDoMes(); renderizarDados();
+}
+
+/* ============================ CAMUFLAGEM ============================ */
+function toggleCamuflagemItem(id) {
+    const d = financas.despesas.find(x => x.id === id);
+    if (!d) return;
+    const ref = d.referencialId || d.id.split('_')[0];
+    const deveOcultar = !d.oculto;
+    if (!deveOcultar) {
+        if (!senhaCamuflagemSalva || senhaCamuflagemSalva.trim() === "") {
+            const nova = prompt("Crie uma Senha de Camuflagem:");
+            if (!nova || !nova.trim()) { alert("Cancelado."); return; }
+            localStorage.setItem('financas_senha_camuflagem', nova);
+            senhaCamuflagemSalva = nova;
+            alert("Senha criada!");
+        }
+        if (prompt("Senha de camuflagem:") !== senhaCamuflagemSalva) { alert("Incorreta."); return; }
+    }
+    financas.despesas.forEach(x => { if ((x.referencialId || x.id.split('_')[0]) === ref) x.oculto = deveOcultar; });
+    salvarDados(); renderizarDados();
+}
+
+/* ============================ PARCELAMENTOS ============================ */
+function normalizarTextoComparacao(txt) { return String(txt||'').trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' '); }
+function obterInfoParcelaBruta(info) {
+    const m = String(info||'').trim().match(/^(\d+)\s*\/\s*(\d+)$/);
+    if (!m) return null;
+    const a = parseInt(m[1],10), t = parseInt(m[2],10);
+    if (!Number.isFinite(a) || !Number.isFinite(t)) return null;
+    return { atual:a, total:t, invalida: a<1||t<1||a>t };
+}
+function obterInfoParcela(info) { const p = obterInfoParcelaBruta(info); if (!p || p.invalida) return null; return { atual:p.atual, total:p.total }; }
+function chaveSerieParcelamentoSemSubgrupo(d) {
+    const info = obterInfoParcelaBruta(d.info);
+    if (!info) return null;
+    return ['SERIE', normalizarTextoComparacao(d.categoria), Number(d.valor||0).toFixed(2), info.total, normalizarTextoComparacao(d.dataCompra||'')].join('|');
+}
+function chaveGrupoParcelamento(d) { const info = obterInfoParcela(d.info); if (!info) return null; return chaveSerieParcelamentoSemSubgrupo(d); }
+function avancarMesAno(mes, ano, inc) {
+    let m = mes + inc, a = ano;
+    while (m > 11) { m -= 12; a++; }
+    while (m < 0) { m += 12; a--; }
+    return { mes:m, ano:a };
+}
+function localizarParcelaExistente(grupo, n, total, mes, ano) {
+    return financas.despesas.some(d => {
+        const inf = obterInfoParcela(d.info);
+        if (!inf || inf.atual !== n || inf.total !== total) return false;
+        if (d.mes !== mes || d.ano !== ano) return false;
+        return chaveGrupoParcelamento(d) === grupo.chave;
+    });
+}
+function analisarParcelasFuturasCartao() {
+    const gruposMap = new Map();
+    financas.despesas.forEach(d => {
+        const info = obterInfoParcela(d.info);
+        if (!info || info.atual >= info.total) return;
+        const chave = chaveGrupoParcelamento(d);
+        if (!chave) return;
+        if (!gruposMap.has(chave)) gruposMap.set(chave, { chave, itens:[] });
+        gruposMap.get(chave).itens.push(d);
+    });
+    const grupos=[], faltantes=[], completas=[], statusPorId={};
+    gruposMap.forEach(g => {
+        g.itens.sort((a,b) => obterInfoParcela(a.info).atual - obterInfoParcela(b.info).atual);
+        const base = g.itens[0];
+        const infoBase = obterInfoParcela(base.info);
+        const infoTotal = infoBase.total;
+        const pend = [];
+        for (let p = infoBase.atual + 1; p <= infoTotal; p++) {
+            const ref = avancarMesAno(base.mes, base.ano, p - infoBase.atual);
+            if (!localizarParcelaExistente(g, p, infoTotal, ref.mes, ref.ano)) {
+                pend.push({ base, grupoChave: g.chave, parcela:p, total:infoTotal, mes:ref.mes, ano:ref.ano, labelMes: `${nomesMeses[ref.mes]}/${ref.ano}` });
+            }
+        }
+        const ult = g.itens.reduce((maior,d) => { const i = obterInfoParcela(d.info).atual; return i > obterInfoParcela(maior.info).atual ? d : maior; }, g.itens[0]);
+        const infoUlt = obterInfoParcela(ult.info);
+        const reg = {
+            chave: g.chave, base, ultima: ult,
+            parcelaAtual: infoUlt.atual, parcelaBase: infoBase.atual,
+            total: infoTotal, faltam: pend.length, pendencias: pend
+        };
+        grupos.push(reg);
+        g.itens.forEach(d => { statusPorId[d.id] = pend.length ? `Faltam ${pend.length}` : 'Completo'; });
+        if (pend.length) faltantes.push(...pend); else completas.push(reg);
+    });
+    grupos.sort((a,b) => b.faltam - a.faltam || normalizarTextoComparacao(a.base.categoria).localeCompare(normalizarTextoComparacao(b.base.categoria),'pt-BR'));
+    return { faltantes, completas, grupos, statusPorId, analisadas: grupos.length };
+}
+function setFiltroParcelamentos(tipo) {
+    filtroParcelamentos = tipo;
+    ['Todos','Pendentes','Completos'].forEach(n => {
+        const b = document.getElementById('btnFiltroParcelas' + n);
+        if (b) b.classList.remove('ativo');
+    });
+    const m = { todos:'Todos', pendentes:'Pendentes', completos:'Completos' };
+    const a = document.getElementById('btnFiltroParcelas' + m[tipo]);
+    if (a) a.classList.add('ativo');
+    renderizarDados();
+}
+function renderizarPainelParcelamentos(analise) {
+    const tbody = document.getElementById('listaParcelamentos');
+    const resumo = document.getElementById('resumoParcelamentos');
+    if (!tbody || !resumo) return;
+    const a = analise || analisarParcelasFuturasCartao();
+    tbody.innerHTML = '';
+    let grupos = a.grupos || [];
+    if (filtroParcelamentos === 'pendentes') grupos = grupos.filter(g => g.faltam > 0);
+    if (filtroParcelamentos === 'completos') grupos = grupos.filter(g => g.faltam === 0);
+    resumo.innerHTML = `Parcelamentos ativos: ${a.grupos.length} | Pendentes: ${a.grupos.filter(g=>g.faltam>0).length} | Parcelas faltantes: ${a.faltantes.length}`;
+    if (!grupos.length) { tbody.innerHTML = `<tr><td colspan="5">Nenhum parcelamento para este filtro.</td></tr>`; return; }
+    grupos.forEach(g => {
+        const tr = document.createElement('tr');
+        const cls = g.faltam > 0 ? 'pendente' : 'ok';
+        const sit = g.faltam > 0 ? '🔴 Incompleto' : '🟢 Completo';
+        tr.innerHTML = `
+            <td>${g.base.subgrupo || 'OUTROS'}</td>
+            <td>${g.base.oculto ? 'Privada' : g.base.categoria}</td>
+            <td>${g.parcelaAtual}/${g.total}</td>
+            <td>${g.faltam}</td>
+            <td><span class="badge-parcela ${cls}">${sit}</span></td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+function verificarParcelasFuturasCartao() {
+    const r = analisarParcelasFuturasCartao();
+    if (r.analisadas === 0) { alert('Nenhuma compra parcelada encontrada.'); return; }
+    if (r.faltantes.length === 0) { alert(`${r.analisadas} compra(s) verificada(s). Todas completas.`); return; }
+    const resumo = r.faltantes.slice(0, 15).map(i => `• ${i.base.categoria} — falta ${i.parcela}/${i.total} em ${i.labelMes}`).join('\n');
+    const sobra = r.faltantes.length > 15 ? `\n... +${r.faltantes.length - 15}` : '';
+    if (!confirm(`${r.faltantes.length} parcela(s) faltando:\n\n${resumo}${sobra}\n\nGerar agora?`)) return;
+    const criadas = [];
+    const agora = Date.now().toString();
+    const vistos = new Set();
+    r.faltantes.forEach((it, idx) => {
+        const chave = `${it.grupoChave}|${it.parcela}/${it.total}|${it.mes}|${it.ano}`;
+        if (vistos.has(chave)) return;
+        vistos.add(chave);
+        const base = it.base;
+        const refBase = base.referencialId || String(base.id||'').split('_')[0] || `${agora}_${idx}`;
+        if (financas.despesas.some(d => {
+            const inf = obterInfoParcela(d.info);
+            return inf && inf.atual === it.parcela && inf.total === it.total && d.mes === it.mes && d.ano === it.ano && chaveGrupoParcelamento(d) === it.grupoChave;
+        })) return;
+        financas.despesas.push({
+            id: `${refBase}_auto_${it.parcela}_${agora}_${idx}`,
+            referencialId: refBase,
+            mes: it.mes, ano: it.ano, tipo: base.tipo,
+            subgrupo: base.subgrupo || 'OUTROS',
+            formaPagamento: base.formaPagamento || 'CARTÃO',
+            categoria: base.categoria,
+            info: `${it.parcela}/${it.total}`,
+            dataCompra: base.dataCompra || '',
+            valor: Number(base.valor||0),
+            status: 'default',
+            corFundo: base.corFundo||'', corFonte: base.corFonte||'',
+            oculto: !!base.oculto
+        });
+        criadas.push(`${base.categoria} ${it.parcela}/${it.total}`);
+    });
+    salvarDados(); renderizarDados();
+    alert(`${criadas.length} parcela(s) criada(s).`);
+}
+
+/* ============================ PREVISÃO ============================ */
+function calcularPrevisao12Meses() {
+    const arr = [];
+    for (let i = 0; i < 12; i++) {
+        const ref = avancarMesAno(mesAtual, anoAtual, i);
+        const desp = financas.despesas.filter(d => d.mes === ref.mes && d.ano === ref.ano);
+        const fx = desp.filter(d => d.tipo === 'fixa').reduce((s,d)=>s+Number(d.valor||0), 0);
+        const fl = desp.filter(d => d.tipo === 'flutuante').reduce((s,d)=>s+Number(d.valor||0), 0);
+        const tot = fx + fl;
+        const renda = financas.rendas[`${ref.ano}-${ref.mes}`] || 0;
+        arr.push({
+            mes: ref.mes, ano: ref.ano,
+            label: `${nomesMeses[ref.mes].substring(0,3).toUpperCase()}/${ref.ano}`,
+            fixas: fx, flutuantes: fl, total: tot, renda, saldo: renda - tot
+        });
+    }
+    return arr;
+}
+function aplicarEstadoPainelPrevisao() { /* no-op */ }
+function togglePainelPrevisao() { /* no-op */ }
+function renderizarPrevisao12Meses() {
+    const grid = document.getElementById('gridPrevisao12');
+    if (!grid) return;
+    grid.innerHTML = '';
+    calcularPrevisao12Meses().forEach(p => {
+        const c = document.createElement('div');
+        c.className = 'previsao-card';
+        if (!valoresOcultos && p.renda > 0) c.classList.add(p.saldo >= 0 ? 'saldo-positivo' : 'saldo-negativo');
+        const T = v => valoresOcultos ? 'R$ ••••' : `R$ ${v.toFixed(2).replace('.', ',')}`;
+        c.innerHTML = `<div class="mes">${p.label}</div><div class="total">${T(p.total)}</div>
+            <div class="detalhe">Fixas: ${T(p.fixas)}<br>Flut.: ${T(p.flutuantes)}<br>Renda: ${T(p.renda)}<br>Saldo: ${T(p.saldo)}</div>`;
+        grid.appendChild(c);
+    });
+}
+function imprimirPrevisao12Meses() {
+    const linhas = calcularPrevisao12Meses().map(p => `
+        <tr><td>${p.label}</td><td class="right">R$ ${p.fixas.toFixed(2).replace('.', ',')}</td><td class="right">R$ ${p.flutuantes.toFixed(2).replace('.', ',')}</td><td class="right">R$ ${p.total.toFixed(2).replace('.', ',')}</td><td class="right">R$ ${p.renda.toFixed(2).replace('.', ',')}</td><td class="right">R$ ${p.saldo.toFixed(2).replace('.', ',')}</td></tr>
+    `).join('');
+    const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Previsão 12 meses</title>
+    <style>body{font-family:'Segoe UI',Arial,sans-serif;padding:24px;color:#34495e;font-size:13px}h2{font-size:15px;text-transform:uppercase;margin-bottom:14px}table{width:100%;border-collapse:collapse}th,td{padding:7px 10px;border-bottom:1px solid #ddd;text-align:left}th{background:#2c3e50;color:white;text-transform:uppercase;font-size:11px}.right{text-align:right}tr:nth-child(even) td{background:#f8f9fa}</style></head><body>
+    <h2>Previsão dos Próximos 12 Meses — ${nomesMeses[mesAtual]}/${anoAtual}</h2>
+    <table><thead><tr><th>Mês</th><th class="right">Fixas</th><th class="right">Flutuantes</th><th class="right">Total</th><th class="right">Renda</th><th class="right">Saldo</th></tr></thead><tbody>${linhas}</tbody></table></body></html>`;
+    const w = window.open('', '_blank');
+    if (!w) { alert('Pop-up bloqueado.'); return; }
+    w.document.write(html); w.document.close(); w.focus(); w.print();
+}
+
+/* ============================ DASHBOARD ============================ */
+function aplicarEstadoPainelDashboard() {
+    const c = document.getElementById('dashboardConteudo');
+    const cn = document.getElementById('dashboardContainer');
+    const b = document.getElementById('btnToggleDashboard');
+    if (!c || !b) return;
+    if (dashboardOculto) { c.classList.add('oculto'); if (cn) cn.classList.add('painel-recolhido'); }
+    else { c.classList.remove('oculto'); if (cn) cn.classList.remove('painel-recolhido'); }
+}
+function togglePainelDashboard() {
+    dashboardOculto = !dashboardOculto;
+    localStorage.setItem('dashboard_oculto', dashboardOculto ? '1' : '0');
+    aplicarEstadoPainelDashboard(); atualizarMenuPadraoPaineis();
+}
+function aplicarEstadoPainelGrupos() {
+    const c = document.getElementById('gruposConteudo');
+    const cn = document.getElementById('gruposContainer');
+    if (!c) return;
+    if (gruposOculto) {
+        c.classList.add('oculto');
+        if (cn) cn.classList.add('painel-recolhido');
+    } else {
+        c.classList.remove('oculto');
+        if (cn) cn.classList.remove('painel-recolhido');
+    }
+}
+function togglePainelGrupos() {
+    gruposOculto = !gruposOculto;
+    localStorage.setItem('grupos_oculto', gruposOculto ? '1' : '0');
+    aplicarEstadoPainelGrupos();
+	atualizarMenuPadraoPaineis();
+}
+function aplicarEstadoPainelParcelamentos() {
+    const c = document.getElementById('parcelamentosConteudo');
+    const cn = document.getElementById('parcelamentosContainer');
+    const b = document.getElementById('btnToggleParcelamentos');
+    if (!c || !b) return;
+    if (parcelamentosOculto) { c.classList.add('oculto'); if (cn) cn.classList.add('painel-recolhido'); }
+    else { c.classList.remove('oculto'); if (cn) cn.classList.remove('painel-recolhido'); }
+}
+function togglePainelParcelamentos() {
+    parcelamentosOculto = !parcelamentosOculto;
+    localStorage.setItem('parcelamentos_oculto', parcelamentosOculto ? '1' : '0');
+    aplicarEstadoPainelParcelamentos();
+    if (!parcelamentosOculto) renderizarPainelParcelamentos(analisarParcelasFuturasCartao());
+    atualizarMenuPadraoPaineis();
+}
+function atualizarMenuPadraoPaineis() {
+    const itens = [
+        ['cfgPainelDashboard','Resumo do mês', dashboardOculto],
+        ['cfgPainelCruzado','Painel grupo × forma', cruzadoOculto],
+        ['cfgPainelParcelamentos','Parcelamentos em andamento', parcelamentosOculto],
+        ['cfgPainelGrupos','Grupos de despesa', gruposOculto],
+    ];
+    itens.forEach(([id, nome, oculto]) => {
+        const b = document.getElementById(id);
+        if (b) b.textContent = `${oculto ? '☐' : '☑'} ${nome} — ${oculto ? 'Oculto' : 'Visível'}`;
+    });
+}
+function alternarPadraoPainel(p) {
+    if (p === 'dashboard') togglePainelDashboard();
+    else if (p === 'cruzado') togglePainelCruzado();
+    else if (p === 'parcelamentos') togglePainelParcelamentos();
+    else if (p === 'grupos') togglePainelGrupos();
+}
+
+/* ============================ BUSCA ============================ */
+let termoBuscaDespesas = '';
+function atualizarBuscaDespesas(v) { termoBuscaDespesas = String(v||'').trim().toLowerCase(); renderizarDados(); }
+function despesaCombinaBusca(d) {
+    if (!termoBuscaDespesas) return true;
+    return [d.categoria, d.subgrupo, d.formaPagamento, d.info, d.dataCompra, d.valor].join(' ').toLowerCase().includes(termoBuscaDespesas);
+}
+/* ============================ RENDERIZAÇÃO ============================ */
+function renderizarDados() {
+    const lf = document.getElementById('listaFixas');
+    const lfl = document.getElementById('listaFlutuantes');
+    lf.innerHTML = ''; lfl.innerHTML = '';
+
+    const precisaAnalise = !parcelamentosOculto || filtroParcelamentos !== 'todos';
+    const analise = precisaAnalise ? analisarParcelasFuturasCartao() : null;
+
+    let filtrados = financas.despesas.filter(d => d.mes === mesAtual && d.ano === anoAtual);
+    if (termoBuscaDespesas) filtrados = filtrados.filter(despesaCombinaBusca);
+
+    const fixas = filtrados.filter(d => d.tipo === 'fixa');
+    let flutuantes = filtrados.filter(d => d.tipo === 'flutuante');
+
+    if (filtroParcelamentos === 'pendentes') {
+        flutuantes = flutuantes.filter(d => {
+            const info = obterInfoParcela(d.info);
+            if (!info || info.atual >= info.total) return false;
+            const st = analise.statusPorId[d.id] || '';
+            return st.includes('Faltam');
+        });
+    }
+    if (filtroParcelamentos === 'completos') {
+        flutuantes = flutuantes.filter(d => {
+            const info = obterInfoParcela(d.info);
+            if (!info || info.atual >= info.total) return false;
+            const st = analise.statusPorId[d.id] || '';
+            return st.includes('Completo');
+        });
+    }
+
+    [...fixas, ...flutuantes]
+        .sort((a, b) => {
+            const da = chaveDataOrdenacao(a.dataCompra);
+            const db = chaveDataOrdenacao(b.dataCompra);
+            if (da !== db) return da - db;            // data mais antiga primeiro
+            return (a.criadoEm || 0) - (b.criadoEm || 0); // empate: ordem de inserção
+        })
+        .forEach(d => {
+            const tr = document.createElement('tr');
+            if (d.tipo === 'flutuante') tr.dataset.subgrupo = d.subgrupo || '';
+            tr.classList.add('draggable'); tr.draggable = true; tr.dataset.id = d.id;
+            if (d.oculto) tr.classList.add('gasto-oculto');
+            tr.addEventListener('dragstart', dragStart); tr.addEventListener('dragend', dragEnd);
+            configurarCliqueLinhaParaCor(tr, d.id);
+
+            const corFundo = obterCorFundo(d);
+            const corFonte = obterCorFonte(d);
+            const temCorManual = !!(d.corFundo || d.corFonte);
+
+            if (!temCorManual) {
+                if (d.status === 'pago') tr.classList.add('bg-pago');
+                if (d.status === 'pendente') tr.classList.add('bg-pendente');
+                if (d.status === 'atrasado') tr.classList.add('bg-atrasado');
+                if (d.status === 'azul') tr.classList.add('bg-azul');
+                if (d.status === 'cinza') tr.classList.add('bg-cinza');
+                if (d.status === 'roxo') tr.classList.add('bg-roxo');
+            }
+
+            if (corFundo) tr.style.setProperty('background-color', corFundo, 'important');
+            if (corFonte) tr.style.setProperty('color', corFonte, 'important');
+
+            const nome = d.oculto ? "Despesa Privada" : d.categoria;
+            const info = d.oculto ? "••/••" : (d.info || '');
+            const dt = d.oculto ? "••.••.••••" : (d.dataCompra || '');
+            const val = d.oculto ? "••••" : d.valor.toFixed(2).replace('.', ',');
+            const forma = d.oculto ? "•••" : (d.formaPagamento || '—');
+
+            if (d.tipo === 'fixa') {
+                tr.innerHTML = `
+                    <td class="col-handle"><span class="handle">☰</span></td>
+                    <td class="cell-item-cor">${nome}</td>
+                    <td>${info}</td>
+                    <td>${dt}</td>
+                    <td style="text-align:right;font-weight:bold;">${d.oculto ? "" : "R$ "}${val}</td>
+                    <td class="col-acoes" style="text-align:center;">
+                        <button class="btn-action btn-hide-item" onclick="toggleCamuflagemItem('${d.id}')">*</button>
+                        <button class="btn-action" onclick="iniciarEdicaoNoTopo('${d.id}')">💳</button>
+                        <button class="btn-action btn-delete" onclick="deletarDespesa('${d.id}', '${d.referencialId||''}', '${d.info||''}')">🗑️</button>
+                    </td>`;
+                lf.appendChild(tr);
+            } else {
+                tr.innerHTML = `
+                    <td class="col-handle"><span class="handle">☰</span></td>
+                    <td>${d.subgrupo || 'OUTROS'}</td>
+                    <td style="font-weight:bold;color:#2980b9;">${forma}</td>
+                    <td class="cell-item-cor">${nome}</td>
+                    <td>${dt}</td>
+                    <td>${info}</td>
+                    <td style="text-align:right;font-weight:bold;">${d.oculto ? "" : "R$ "}${val}</td>
+                    <td class="col-acoes" style="text-align:center;overflow:visible;">
+                        <div class="acoes-item-dropdown" onclick="event.stopPropagation()">
+                            <button class="acoes-item-menu-btn">...</button>
+                            <div class="acoes-item-menu">
+                                <button onclick="toggleCamuflagemItem('${d.id}')">Camuflar/Exibir</button>
+                                <button onclick="iniciarEdicaoNoTopo('${d.id}')">Editar</button>
+                                <button class="acao-excluir" onclick="deletarDespesa('${d.id}', '${d.referencialId||''}', '${d.info||''}')">Excluir</button>
+                            </div>
+                        </div>
+                    </td>`;
+                lfl.appendChild(tr);
+            }
+
+            if (corFonte) {
+                tr.querySelectorAll('td').forEach(td => td.style.setProperty('color', corFonte, 'important'));
+            }
+        });
+
+    if (!parcelamentosOculto) renderizarPainelParcelamentos(analise);
+    recalcularTotais();
+    if (abaAtual === 'pagamentos') renderizarControlePagamentos();
+}
+
+/* ============================ DRAG ============================ */
+let dragElement = null;
+function dragStart() { dragElement = this; this.classList.add('dragging'); }
+function dragEnd() { this.classList.remove('dragging'); salvarNovaOrdem(); dragElement = null; }
+function permitirSoltar(e) {
+    e.preventDefault();
+    const tbody = e.currentTarget;
+    const dragging = document.querySelector('.dragging');
+    if (dragging && dragging.parentNode === tbody) {
+        const rows = [...tbody.querySelectorAll('tr:not(.dragging)')];
+        const proxima = rows.find(r => { const b = r.getBoundingClientRect(); return e.clientY <= b.top + b.height/2; });
+        tbody.insertBefore(dragging, proxima);
+    }
+}
+function salvarNovaOrdem() {
+    const ids = [...document.querySelectorAll('tr.draggable')].map(tr => tr.dataset.id);
+    const doMes = financas.despesas.filter(d => d.mes === mesAtual && d.ano === anoAtual);
+    const outros = financas.despesas.filter(d => !(d.mes === mesAtual && d.ano === anoAtual));
+    const ordenadas = [];
+    ids.forEach(id => { const d = doMes.find(x => x.id === id); if (d) ordenadas.push(d); });
+    financas.despesas = [...outros, ...ordenadas];
+    salvarDados();
+}
+
+/* ============================ BACKUP ============================ */
+async function exportarBackup() {
+    const a = new Date();
+    const nome = `backup_financas_${a.getFullYear()}-${String(a.getMonth()+1).padStart(2,'0')}-${String(a.getDate()).padStart(2,'0')}_${String(a.getHours()).padStart(2,'0')}-${String(a.getMinutes()).padStart(2,'0')}.json`;
+    const dados = JSON.stringify({ financas, senha: senhaSalva||'', senhaCamuflagem: senhaCamuflagemSalva||'' }, null, 2);
+    try {
+        if (window.showSaveFilePicker) {
+            const h = await window.showSaveFilePicker({ suggestedName: nome, types:[{ description:'JSON', accept:{'application/json':['.json']} }]});
+            const w = await h.createWritable(); await w.write(dados); await w.close();
+            alert('Backup salvo!'); return;
+        }
+        const blob = new Blob([dados], { type:'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const el = document.createElement('a'); el.href=url; el.download=nome;
+        document.body.appendChild(el); el.click(); el.remove();
+        URL.revokeObjectURL(url);
+        alert('Enviado para Downloads.');
+    } catch (e) { if (e && e.name === 'AbortError') return; alert('Erro ao exportar.'); }
+}
+function importarBackup(input) {
+    const reader = new FileReader();
+    reader.onload = () => {
+        try {
+            const d = JSON.parse(reader.result);
+            if (d.financas) {
+                financas = d.financas;
+                if (!financas.regrasAutoSubgrupo) financas.regrasAutoSubgrupo = REGRAS_AUTO_SUBGRUPO_PADRAO.map(r => ({...r}));
+                senhaSalva = d.senha || ''; senhaCamuflagemSalva = d.senhaCamuflagem || '';
+                localStorage.setItem('financas_dados_v7', JSON.stringify(financas));
+                if (senhaSalva) localStorage.setItem('financas_senha', senhaSalva);
+                if (senhaCamuflagemSalva) localStorage.setItem('financas_senha_camuflagem', senhaCamuflagemSalva);
+                window.location.reload();
+            }
+        } catch(e) { alert('Arquivo inválido.'); }
+    };
+    if (input.files[0]) reader.readAsText(input.files[0]);
+}
+
+/* ============================ CORES ============================ */
+const coresFundoDespesa = [
+    { cor:'', nome:'Automático' }, { cor:'#ffffff', nome:'Branco' }, { cor:'#f2f4f4', nome:'Cinza' },
+    { cor:'#d9e2f3', nome:'Azul' }, { cor:'#fff2cc', nome:'Amarelo' }, { cor:'#fce4d6', nome:'Vermelho' },
+    { cor:'#e2f0d9', nome:'Verde' }, { cor:'#9bbb59', nome:'Verde cana' }, { cor:'#e4dfec', nome:'Lilás' },
+    { cor:'#fde9d9', nome:'Laranja' }, { cor:'#f3ead7', nome:'Bege' }, { cor:'#dbeef3', nome:'Azul petróleo' }
+];
+const coresFonteDespesa = [
+    { cor:'', label:'Auto' }, { cor:'#000000', label:'Preto' }, { cor:'#c0392b', label:'Vermelho' },
+    { cor:'#1f4e79', label:'Azul' }, { cor:'#27703b', label:'Verde' }, { cor:'#7030a0', label:'Roxo' },
+    { cor:'#7f6000', label:'Marrom' }, { cor:'#ffffff', label:'Branco' }
+];
+const REGRAS_CORES_PADRAO = [
+    { id:'pix', ativa:true, campo:'item', termo:'PIX', corFundo:'', corFonte:'#c0392b' }
+];
+let regrasCoresDespesas = (() => {
+    try {
+        const s = JSON.parse(localStorage.getItem('financas_regras_cores') || 'null');
+        return Array.isArray(s) && s.length ? s : REGRAS_CORES_PADRAO.map(r => ({...r}));
+    } catch(_) { return REGRAS_CORES_PADRAO.map(r => ({...r})); }
+})();
+let regrasCoresEdicao = [];
+
+function normalizarTextoRegra(v) { return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toUpperCase(); }
+function regraCombina(regra, d) {
+    if (!regra || !regra.ativa) return false;
+    const t = normalizarTextoRegra(regra.termo);
+    if (!t) return false;
+    if (regra.campo === 'subgrupo') return normalizarTextoRegra(d.subgrupo) === t;
+    return normalizarTextoRegra(d.categoria).includes(t);
+}
+function obterCoresAuto(d) {
+    const r = { corFundo:'', corFonte:'' };
+    regrasCoresDespesas.forEach(g => {
+        if (!regraCombina(g, d)) return;
+        if (g.corFundo) r.corFundo = g.corFundo;
+        if (g.corFonte) r.corFonte = g.corFonte;
+    });
+    return r;
+}
+function obterCorFundo(d) { return d.corFundo || obterCoresAuto(d).corFundo || ''; }
+function obterCorFonte(d) { return d.corFonte || obterCoresAuto(d).corFonte || ''; }
+
+function abrirConfiguracaoRegras() {
+    fecharPaletaCoresDespesa();
+    regrasCoresEdicao = regrasCoresDespesas.map(r => ({...r}));
+    renderizarEditorRegras();
+    document.getElementById('modalRegrasCores').style.display = 'flex';
+}
+function fecharConfiguracaoRegras() { document.getElementById('modalRegrasCores').style.display = 'none'; }
+function adicionarRegraCor() { regrasCoresEdicao.push({ id:'r-'+Date.now(), ativa:true, campo:'item', termo:'', corFundo:'', corFonte:'' }); renderizarEditorRegras(); }
+function excluirRegraCor(i) { regrasCoresEdicao.splice(i,1); renderizarEditorRegras(); }
+function atualizarRegraEdicao(i,c,v) { regrasCoresEdicao[i][c] = v; }
+function limparCorRegra(i,c) { regrasCoresEdicao[i][c] = ''; renderizarEditorRegras(); }
+function restaurarRegrasPadrao() { if (!confirm('Restaurar padrões?')) return; regrasCoresEdicao = REGRAS_CORES_PADRAO.map(r => ({...r})); renderizarEditorRegras(); }
+function renderizarEditorRegras() {
+    const tb = document.getElementById('tbodyRegrasCores');
+    if (!tb) return;
+    tb.innerHTML = regrasCoresEdicao.map((r,i) => `
+        <tr>
+            <td><input type="checkbox" ${r.ativa?'checked':''} onchange="atualizarRegraEdicao(${i},'ativa',this.checked)"></td>
+            <td><select onchange="atualizarRegraEdicao(${i},'campo',this.value)">
+                <option value="item" ${r.campo==='item'?'selected':''}>Item contém</option>
+                <option value="subgrupo" ${r.campo==='subgrupo'?'selected':''}>Grupo é</option>
+            </select></td>
+            <td><input type="text" value="${String(r.termo||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" oninput="atualizarRegraEdicao(${i},'termo',this.value)"></td>
+            <td><div class="cor-vazia"><input type="color" value="${r.corFundo||'#ffffff'}" onchange="atualizarRegraEdicao(${i},'corFundo',this.value)"><label><input type="checkbox" ${!r.corFundo?'checked':''} onchange="if(this.checked) limparCorRegra(${i},'corFundo')"> sem</label></div></td>
+            <td><div class="cor-vazia"><input type="color" value="${r.corFonte||'#000000'}" onchange="atualizarRegraEdicao(${i},'corFonte',this.value)"><label><input type="checkbox" ${!r.corFonte?'checked':''} onchange="if(this.checked) limparCorRegra(${i},'corFonte')"> sem</label></div></td>
+            <td><button onclick="excluirRegraCor(${i})">🗑️</button></td>
+        </tr>`).join('');
+}
+function salvarConfiguracaoRegras() {
+    regrasCoresDespesas = regrasCoresEdicao.map(r => ({...r, termo: String(r.termo||'').trim()}));
+    localStorage.setItem('financas_regras_cores', JSON.stringify(regrasCoresDespesas));
+    fecharConfiguracaoRegras(); renderizarDados();
+}
+
+/* Paleta */
+let despesaIdPaletaAberta = null;
+let paletaCorFundoTemp = '';
+let paletaCorFonteTemp = '';
+let cliqueDentroPaleta = false;
+
+function montarPaletaCoresDespesa() {
+    const p = document.getElementById('paletaCoresDespesa');
+    if (!p) return;
+    p.addEventListener('mousedown', () => { cliqueDentroPaleta = true; });
+    p.addEventListener('mouseup', () => { setTimeout(() => { cliqueDentroPaleta = false; }, 0); });
+    document.addEventListener('click', (e) => {
+        if (p.style.display !== 'block') return;
+        if (cliqueDentroPaleta) return;
+        if (p.contains(e.target)) return;
+        if (e.target.closest('tr')) return;
+        fecharPaletaCoresDespesa();
+    });
+}
+function htmlSwatches() {
+    return coresFundoDespesa.map(c => `<button class="cor-swatch ${!c.cor?'sem-cor':''} ${paletaCorFundoTemp===c.cor?'selecionada':''}" style="${c.cor?'background:'+c.cor:''}" title="${c.nome}" onclick="selecionarFundoPaleta('${c.cor}')"></button>`).join('');
+}
+function htmlChips() {
+    return coresFonteDespesa.map(c => `<button class="fonte-chip ${paletaCorFonteTemp===c.cor?'selecionada':''}" style="color:${c.cor||'#34495e'}" onclick="selecionarFontePaleta('${c.cor}')">${c.label}</button>`).join('');
+}
+function renderizarPaleta() {
+    const p = document.getElementById('paletaCoresDespesa');
+    const d = financas.despesas.find(x => x.id === despesaIdPaletaAberta);
+    if (!p || !d) return;
+    const fp = paletaCorFundoTemp || '#ffffff';
+    const fnp = paletaCorFonteTemp || '#34495e';
+    p.innerHTML = `
+        <div class="cor-palette-cabecalho"><strong>🎨 Cor da linha</strong><button class="cor-palette-fechar" onclick="fecharPaletaCoresDespesa()">×</button></div>
+        <div class="cor-palette-titulo">Fundo</div>
+        <div class="cor-paleta-opcoes">${htmlSwatches()}</div>
+        <div class="cor-palette-titulo">Fonte</div>
+        <div class="fonte-opcoes">${htmlChips()}</div>
+        <div class="cor-preview" style="background:${fp};color:${fnp}"><span>Preview</span><b>${d.categoria||''}</b></div>
+        <div class="cor-paleta-acoes">
+            <div class="grupo"><button onclick="fecharPaletaCoresDespesa()">Cancelar</button><button class="btn-paleta-aplicar" onclick="aplicarCores()">Aplicar</button></div>
+        </div>`;
+    p.querySelectorAll('button').forEach(b => b.addEventListener('mousedown', () => { cliqueDentroPaleta = true; }));
+}
+function selecionarFundoPaleta(c) { paletaCorFundoTemp = c; renderizarPaleta(); }
+function selecionarFontePaleta(c) { paletaCorFonteTemp = c; renderizarPaleta(); }
+function abrirPaletaCoresItem(id, event) {
+    if (event) { event.stopPropagation(); event.preventDefault(); }
+    const p = document.getElementById('paletaCoresDespesa');
+    const d = financas.despesas.find(x => x.id === id);
+    if (!p || !d) return;
+    despesaIdPaletaAberta = id;
+    paletaCorFundoTemp = d.corFundo || '';
+    paletaCorFonteTemp = d.corFonte || '';
+    cliqueDentroPaleta = false;
+    renderizarPaleta();
+    const x = event ? event.clientX : 20, y = event ? event.clientY : 20;
+    p.style.visibility='hidden'; p.style.display='block';
+    const mg=10, l=p.offsetWidth, a=p.offsetHeight;
+    let left = Math.max(mg, Math.min(x, window.innerWidth-l-mg));
+    let top = y + 10; if (top + a > window.innerHeight - mg) top = y - a - 10;
+    top = Math.max(mg, Math.min(top, window.innerHeight-a-mg));
+    p.style.left = left+'px'; p.style.top = top+'px'; p.style.visibility = 'visible';
+}
+function fecharPaletaCoresDespesa() {
+    const p = document.getElementById('paletaCoresDespesa');
+    if (p) p.style.display = 'none';
+    despesaIdPaletaAberta = null;
+}
+function aplicarCores() {
+    const d = financas.despesas.find(x => x.id === despesaIdPaletaAberta);
+    if (!d) return;
+    d.corFundo = paletaCorFundoTemp || '';
+    d.corFonte = paletaCorFonteTemp || '';
+    d.status = 'default';
+    salvarDados(); fecharPaletaCoresDespesa(); renderizarDados();
+}
+function configurarCliqueLinhaParaCor(tr, id) {
+    tr.addEventListener('click', (event) => {
+        const alvo = event.target;
+        if (alvo.closest('button, input, select, textarea, .col-acoes, .handle')) return;
+        abrirPaletaCoresItem(id, event);
+    });
+}
+
+/* ============================ LIMPEZA ============================ */
+function abrirMenuLimpezaRapida() {
+    const o = prompt('1 - Limpar mês\n2 - Limpar todas as despesas\n3 - Resetar programa');
+    if (o === '1') limparMesAtual();
+    else if (o === '2') limparTodasDespesas();
+    else if (o === '3') resetarPrograma();
+}
+function limparMesAtual() {
+    const q = financas.despesas.filter(d => d.mes === mesAtual && d.ano === anoAtual).length;
+    if (q === 0) { alert('Sem despesas.'); return; }
+    if (!confirm(`Apagar ${q} despesa(s) de ${nomesMeses[mesAtual]}/${anoAtual}?`)) return;
+    financas.despesas = financas.despesas.filter(d => !(d.mes === mesAtual && d.ano === anoAtual));
+    salvarDados(); renderizarDados();
+}
+function limparTodasDespesas() {
+    const q = financas.despesas.length;
+    if (q === 0) { alert('Sem despesas.'); return; }
+    if (!confirm(`Apagar TODAS as ${q} despesas?`)) return;
+    if (!confirm('Confirma?')) return;
+    financas.despesas = [];
+    salvarDados(); renderizarDados();
+}
+function resetarPrograma() {
+    if (!confirm('Resetar TUDO?\nApaga despesas, rendas, senhas e configurações.')) return;
+    if (!confirm('Confirmar?')) return;
+['financas_dados_v7','financas_senha','financas_senha_camuflagem','financas_login_ativo','financas_regras_cores','previsao12_oculta','parcelamentos_oculto','dashboard_oculto','cruzado_oculto','valores_ocultos_padrao','grupos_oculto'].forEach(k => localStorage.removeItem(k));
+    alert('Resetado. Recarregando...');
+    window.location.reload();
+}
+
+/* ============================ IMPRESSÃO ============================ */
+function abrirModalPrint() {
+    const m = document.getElementById('modalPrint');
+    if (m) m.style.display = 'flex';
+}
+function fecharModalPrint() {
+    const m = document.getElementById('modalPrint');
+    if (m) m.style.display = 'none';
+}
+function executarImpressao() {
+    fecharModalPrint();
+    window.print();
+}
+
+/* ============================ ABA CONTROLE DE PAGAMENTOS ============================ */
+let abaAtual = 'gerenciador';
+let filtroPagamentos = 'todos';
+
+function mudarAba(aba) {
+    document.querySelectorAll('.tab-conteudo').forEach(el => el.classList.remove('ativa'));
+    document.querySelectorAll('.tabs-nav button').forEach(b => b.classList.remove('ativa'));
+
+    if (aba === 'gerenciador') {
+        document.getElementById('tabGerenciador').classList.add('ativa');
+        document.getElementById('tabBtnGerenciador').classList.add('ativa');
+    } else if (aba === 'pagamentos') {
+        document.getElementById('tabPagamentos').classList.add('ativa');
+        document.getElementById('tabBtnPagamentos').classList.add('ativa');
+        renderizarControlePagamentos();
+    } else if (aba === 'previsao') {
+        document.getElementById('tabPrevisao').classList.add('ativa');
+        document.getElementById('tabBtnPrevisao').classList.add('ativa');
+        renderizarPrevisao12Meses();
+		renderizarPainelParcelamentos(analisarParcelasFuturasCartao());
+    }
+
+    abaAtual = aba;
+}
+
+function setFiltroPagamentos(f) {
+    filtroPagamentos = f;
+    ['Todos','Pendentes','Pagos'].forEach(n => {
+        const b = document.getElementById('filtro' + n);
+        if (b) b.classList.remove('ativo');
+    });
+    const mapa = {todos:'Todos', pendentes:'Pendentes', pagos:'Pagos'};
+    const a = document.getElementById('filtro' + mapa[f]);
+    if (a) a.classList.add('ativo');
+    renderizarControlePagamentos();
+}
+
+function despesaEstaPaga(d) {
+    if (d.status === 'pago') return true;
+    return (d.corFundo || '').toUpperCase() === '#E8F8F5';
+}
+
+function formatarValorControle(v) {
+    return valoresOcultos ? 'R$ ••••' : `R$ ${Number(v||0).toFixed(2).replace('.', ',')}`;
+}
+
+function renderizarControlePagamentos() {
+    const tbody = document.getElementById('tabelaControleBody');
+    const resumo = document.getElementById('controleResumo');
+    if (!tbody || !resumo) return;
+
+    let desp = financas.despesas.filter(d => d.mes === mesAtual && d.ano === anoAtual);
+    desp = desp.filter(d => {
+        if (d.tipo === 'fixa') return true;
+        const forma = String(d.formaPagamento || '').toUpperCase();
+        return forma === 'CARTÃO' || forma === 'CARTAO';
+    });
+
+    desp.sort((a,b) => {
+        const pa = despesaEstaPaga(a) ? 1 : 0, pb = despesaEstaPaga(b) ? 1 : 0;
+        if (pa !== pb) return pa - pb;
+        if (a.tipo !== b.tipo) return a.tipo === 'fixa' ? -1 : 1;
+        return normalizarTextoComparacao(a.categoria).localeCompare(normalizarTextoComparacao(b.categoria), 'pt-BR');
+    });
+
+    if (filtroPagamentos === 'pendentes') desp = desp.filter(d => !despesaEstaPaga(d));
+    if (filtroPagamentos === 'pagos') desp = desp.filter(d => despesaEstaPaga(d));
+
+    const todas = financas.despesas.filter(d => {
+        if (d.mes !== mesAtual || d.ano !== anoAtual) return false;
+        if (d.tipo === 'fixa') return true;
+        const forma = String(d.formaPagamento || '').toUpperCase();
+        return forma === 'CARTÃO' || forma === 'CARTAO';
+    });
+
+    const pagas = todas.filter(despesaEstaPaga);
+    const pendentes = todas.filter(d => !despesaEstaPaga(d));
+    const totalPago = pagas.reduce((s,d) => s + Number(d.valor||0), 0);
+    const totalPend = pendentes.reduce((s,d) => s + Number(d.valor||0), 0);
+    const totalGeral = totalPago + totalPend;
+
+    resumo.innerHTML = `
+        <div class="card"><div class="label">Total do mês (Cartão/Fixas)</div><div class="valor">${formatarValorControle(totalGeral)}</div></div>
+        <div class="card pago"><div class="label">✓ Pago (${pagas.length})</div><div class="valor">${formatarValorControle(totalPago)}</div></div>
+        <div class="card pendente"><div class="label">⚠ Pendente (${pendentes.length})</div><div class="valor">${formatarValorControle(totalPend)}</div></div>
+        <div class="card"><div class="label">Progresso</div><div class="valor">${todas.length ? Math.round(pagas.length/todas.length*100) : 0}%</div></div>
+    `;
+
+    tbody.innerHTML = '';
+    if (!desp.length) {
+        tbody.innerHTML = `<tr><td colspan="9" class="controle-vazio">Nenhum lançamento para este filtro.</td></tr>`;
+        return;
+    }
+
+    desp.forEach(d => {
+        const pago = despesaEstaPaga(d);
+        const tr = document.createElement('tr');
+        if (pago) tr.classList.add('pago');
+        
+        const nome = d.oculto ? 'Despesa Privada' : (d.categoria || '(sem descrição)');
+        let info = d.oculto ? '••/••' : (d.info || '');
+        if (!info && d.tipo === 'flutuante') info = '1/1'; 
+        
+        const dt = d.oculto ? '••.••.••••' : (d.dataCompra || '—');
+        const val = d.oculto ? '••••' : formatarValorControle(d.valor);
+        const forma = d.oculto ? '•••' : (d.formaPagamento || '—');
+        const grupo = d.tipo === 'fixa' ? '—' : (d.subgrupo || 'OUTROS');
+        const dtPag = d.dataPagamento ? (d.dataPagamento.includes('.') ? d.dataPagamento : formatarDataBR(d.dataPagamento)) : (pago ? '—' : '');
+
+        tr.innerHTML = `
+            <td class="checkbox-cell"><input type="checkbox" ${pago ? 'checked' : ''} onchange="togglePagoItemControle('${d.id}', this.checked)"></td>
+            <td class="col-tipo ${d.tipo}">${d.tipo === 'fixa' ? 'FIXA' : 'FLUT.'}</td>
+            <td>${grupo}</td>
+            <td class="${pago ? 'pago-risco' : ''}">${nome}</td>
+            <td>${forma}</td>
+            <td>${info}</td>
+            <td>${dt}</td>
+            <td class="right" style="font-weight:bold;">${val}</td>
+            <td style="font-size:11px;color:#7f8c8d;">${dtPag}</td>
+        `;
+        tbody.appendChild(tr);
+    });
+
+    const totalVisivel = desp.reduce((s,d) => s + Number(d.valor||0), 0);
+    const tr = document.createElement('tr');
+    tr.className = 'total-row';
+    tr.innerHTML = `<td colspan="7" style="text-align:right;">TOTAL (${desp.length})</td><td class="right">${formatarValorControle(totalVisivel)}</td><td></td>`;
+    tbody.appendChild(tr);
+}
+
+function togglePagoItemControle(id, marcarPago) {
+    const d = financas.despesas.find(x => x.id === id);
+    if (!d) return;
+    const ref = d.referencialId || d.id.split('_')[0];
+
+    financas.despesas.forEach(x => {
+        if ((x.referencialId || x.id.split('_')[0]) !== ref) return;
+        if (marcarPago) {
+            x.corFundo = '#e8f8f5';
+            x.corFonte = '#117a65';
+            x.status = 'pago';
+            if (!x.dataPagamento) x.dataPagamento = formatarDataBR(new Date().toISOString().slice(0,10));
+        } else {
+            if (x.status === 'pago') x.status = 'default';
+            if ((x.corFundo || '').toUpperCase() === '#E8F8F5') x.corFundo = '';
+            if ((x.corFonte || '').toUpperCase() === '#117A65') x.corFonte = '';
+            x.dataPagamento = '';
+        }
+    });
+
+    salvarDados();
+    renderizarDados();
+    renderizarControlePagamentos();
+}
+
+function marcarTodosPagos() {
+    const desp = financas.despesas.filter(d => {
+        if (d.mes !== mesAtual || d.ano !== anoAtual || despesaEstaPaga(d)) return false;
+        if (d.tipo === 'fixa') return true;
+        const forma = String(d.formaPagamento || '').
+toUpperCase();
+        return forma === 'CARTÃO' || forma === 'CARTAO';
+    });
+
+    if (!desp.length) { alert('Nada pendente na lista de cartões/fixas.'); return; }
+    if (!confirm(`Marcar ${desp.length} lançamento(s) como pago(s)?`)) return;
+    desp.forEach(d => togglePagoItemControle(d.id, true));
+}
+
+function desmarcarTodosPagos() {
+    const desp = financas.despesas.filter(d => d.mes === mesAtual && d.ano === anoAtual && despesaEstaPaga(d));
+    if (!desp.length) { alert('Nada pago.'); return; }
+    if (!confirm(`Desmarcar ${desp.length} pagamento(s)?`)) return;
+    desp.forEach(d => togglePagoItemControle(d.id, false));
+}
+</script>
+</body>
+</html>
